@@ -1283,7 +1283,7 @@ Reste à faire : essai à deux appareils sur le même produit (propriétaire) ; 
 
 Tests de l'assistant : passage à 0.24.0 par le bandeau ; écran de connexion (liens « Mot de passe oublié ? » et « Confidentialité » seulement, phrase d'aide, aucun lien vers l'inscription) ; « Confidentialité » à 360 pixels sans débordement ; messages des deux codes ; reconnexion par e-mail et mot de passe ; `tests-nombres.html` 139 sur 139 ; console sans erreur. **Non essayé** : le refus réel par le serveur (la case de la console n'est pas encore décochée ; à vérifier par le propriétaire après l'avoir décochée).
 
-**Essai du propriétaire (2026-11-22) :** « Essai réussi » après le guide (Push origin, « Mettre à jour », « Version 0.24.0 », écran de connexion sans « Créer un compte », case de la console, comptes des amis). Non précisé : si la case « Activer la création (inscription) » a bien été décochée dans la console, et si des comptes d'amis ont été créés ; question posée.
+**Essai du propriétaire (2026-11-22) :** « Essai réussi » après le guide (Push origin, « Mettre à jour », « Version 0.24.0 », écran de connexion sans « Créer un compte », case de la console, comptes des amis). Non précisé : si la case « Activer la création (inscription) » a bien été décochée dans la console, et si des comptes d'amis ont été créés ; question posée. **Réponse du propriétaire (2026-11-22) : « Oui, c'est fait »** (case décochée). Non confirmé : l'essai du refus avec un compte Google inconnu ; création des comptes des amis.
 
 ### Phase 13 : documentation et publication finale
 - **Résultat :** README complet en français (limites connues, sauvegarde par export, paramètres de déploiement, changement d'hébergeur).
@@ -1575,6 +1575,8 @@ Les règles de conception de la section 7 restent à respecter dans toute la sui
 ### 8.7 Prochaine action précise
 
 *(Mise à jour du 2026-11-21, après la phase 9.)* Phases 8b, recherche dans l'historique et 9 faites ; seule la phase 9 attend encore l'essai du propriétaire sur son téléphone. **Prochaine action :** (1) le propriétaire fait **Push origin** et essaie l'export sur son téléphone (guide : « Version 0.18.0 » dans Paramètres ; bloc « Sauvegarde » ; « Exporter le stock (Excel) » ; ouvrir le fichier depuis « Téléchargements » ; vérifier les quatre feuilles, les dates, les nombres et les flèches de filtre, par exemple filtrer l'historique sur un produit) ; (2) ensuite, **phase 10, application installable (PWA)** : commencer par expliquer au propriétaire ce qui va changer (manifeste, icônes, service worker qui garde les fichiers de l'application, dont SheetJS, jamais les échanges avec Firebase ; bouton « Nouvelle version disponible ») et les questions éventuelles (icône d'application à partir du logo, nom court « MinStock »), puis attendre son accord.
+
+*(Mise à jour du 2026-11-22 : version 0.24.0 réussie et case « Activer la création (inscription) » décochée dans la console, selon le propriétaire. Point 1 de l'audit terminé. Guides donnés : restriction de la clé d'API (console Google Cloud) et essai à deux appareils ; retouche de la pastille à 320 pixels proposée, accord attendu.)*
 
 *(Mise à jour du 2026-11-22 : version 0.24.0, « Essai réussi » selon le propriétaire ; à confirmer : case de la console décochée.)*
 
