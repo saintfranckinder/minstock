@@ -314,7 +314,7 @@ Une adresse e-mail correspond toujours à un seul compte et aux mêmes données.
 | `CLAUDE.md` | Cahier des charges |
 | `PLAN.md`, `DECISIONS.md`, `DEMARRAGE.md` | Suivi, décisions et méthode de travail |
 
-Tous les chemins sont relatifs : l'application peut être placée chez n'importe quel hébergeur de fichiers statiques. À chaque nouvel hébergeur, son adresse doit être ajoutée dans la console Firebase (**Authentication** > **Paramètres** > **Domaines autorisés**), sinon la connexion est refusée.
+Tous les chemins sont relatifs : l'application peut être placée chez n'importe quel hébergeur de fichiers statiques. À chaque nouvel hébergeur, son adresse doit être ajoutée à **deux** endroits, sinon la connexion est refusée : la console Firebase (**Authentication** > **Paramètres** > **Domaines autorisés**) et la console Google Cloud (**API et services** > **Identifiants** > la clé « Browser key » > **Restrictions relatives aux applications** > **Sites Web**, sous la forme `https://nouvelle-adresse/*`), car la clé est limitée aux sites de MinStock (décision 102).
 
 Sur GitHub Pages, le fichier vide `.nojekyll` doit rester à la racine : sans lui, GitHub Pages pourrait ignorer certains fichiers, comme ceux de `vendor/`, et l'application ne démarrerait pas en ligne.
 
