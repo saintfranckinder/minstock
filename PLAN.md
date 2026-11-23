@@ -1283,6 +1283,8 @@ Reste à faire : essai à deux appareils sur le même produit (propriétaire) ; 
 
 Tests de l'assistant : passage à 0.24.0 par le bandeau ; écran de connexion (liens « Mot de passe oublié ? » et « Confidentialité » seulement, phrase d'aide, aucun lien vers l'inscription) ; « Confidentialité » à 360 pixels sans débordement ; messages des deux codes ; reconnexion par e-mail et mot de passe ; `tests-nombres.html` 139 sur 139 ; console sans erreur. **Non essayé** : le refus réel par le serveur (la case de la console n'est pas encore décochée ; à vérifier par le propriétaire après l'avoir décochée).
 
+**Essai du propriétaire (2026-11-22) :** « Essai réussi » après le guide (Push origin, « Mettre à jour », « Version 0.24.0 », écran de connexion sans « Créer un compte », case de la console, comptes des amis). Non précisé : si la case « Activer la création (inscription) » a bien été décochée dans la console, et si des comptes d'amis ont été créés ; question posée.
+
 ### Phase 13 : documentation et publication finale
 - **Résultat :** README complet en français (limites connues, sauvegarde par export, paramètres de déploiement, changement d'hébergeur).
 - **Tests :** lien final testé sur ordinateur et smartphone.
@@ -1573,6 +1575,8 @@ Les règles de conception de la section 7 restent à respecter dans toute la sui
 ### 8.7 Prochaine action précise
 
 *(Mise à jour du 2026-11-21, après la phase 9.)* Phases 8b, recherche dans l'historique et 9 faites ; seule la phase 9 attend encore l'essai du propriétaire sur son téléphone. **Prochaine action :** (1) le propriétaire fait **Push origin** et essaie l'export sur son téléphone (guide : « Version 0.18.0 » dans Paramètres ; bloc « Sauvegarde » ; « Exporter le stock (Excel) » ; ouvrir le fichier depuis « Téléchargements » ; vérifier les quatre feuilles, les dates, les nombres et les flèches de filtre, par exemple filtrer l'historique sur un produit) ; (2) ensuite, **phase 10, application installable (PWA)** : commencer par expliquer au propriétaire ce qui va changer (manifeste, icônes, service worker qui garde les fichiers de l'application, dont SheetJS, jamais les échanges avec Firebase ; bouton « Nouvelle version disponible ») et les questions éventuelles (icône d'application à partir du logo, nom court « MinStock »), puis attendre son accord.
+
+*(Mise à jour du 2026-11-22 : version 0.24.0, « Essai réussi » selon le propriétaire ; à confirmer : case de la console décochée.)*
 
 *(Mise à jour du 2026-11-22, après la décision 101.)* **Inscriptions fermées dans l'application, version 0.24.0.** Propriétaire : (1) **Push origin** ; (2) ouvrir MinStock, « Mettre à jour », vérifier « Version 0.24.0 » et l'écran de connexion sans « Créer un compte » ; (3) **console Firebase** : Authentication › Paramètres › Actions des utilisateurs › décocher « Activer la création (inscription) » ; si la case manque, ne pas passer à Identity Platform et le dire à l'assistant ; (4) créer les comptes des amis (Authentication › Utilisateurs › Ajouter un utilisateur) et leur dire d'utiliser « Mot de passe oublié ». **Attention pour les essais futurs** : les comptes de test jetables (`test-suppression-…@example.com`, série « suppression » de `tests-regles.html`) ne peuvent plus être créés depuis l'application : les créer dans la console (Ajouter un utilisateur). Restent ensuite : points 2 à 4 de l'audit et essai à deux appareils ; décisions **102 et suivantes**.
 
