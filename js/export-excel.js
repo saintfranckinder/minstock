@@ -19,11 +19,12 @@ import { afficherMessage, element } from './interface.js';
 import { messageErreur } from './messages-erreur.js';
 import { LIBELLES_TYPE, idAnnulation, referenceBon } from './mouvements.js';
 import {
+  analyserDate,
   analyserPeriode,
   calculerMargeCentimes,
   calculerValeurCentimes,
   centimesVersNombre,
-  dateVersChamp,
+  dateVersIso,
   dateVersSerieExcel,
   estDansPeriode,
   formaterDate,
@@ -293,12 +294,12 @@ export function construireClasseur(XLSX, donnees, devise, periode = null) {
 
 // « stock_2026-11-21.xlsx », avec la date de l'appareil.
 export function nomDuFichier(date = new Date()) {
-  return `stock_${dateVersChamp(date)}.xlsx`;
+  return `stock_${dateVersIso(date)}.xlsx`;
 }
 
 // « extrait_2026-12-01_au_2026-12-31.xlsx »
 export function nomDuFichierExtrait(periode) {
-  return `extrait_${dateVersChamp(periode.du)}_au_${dateVersChamp(periode.au)}.xlsx`;
+  return `extrait_${dateVersIso(periode.du)}_au_${dateVersIso(periode.au)}.xlsx`;
 }
 
 // ---------- Boutons « Exporter » ----------
@@ -313,8 +314,14 @@ const BOUTONS = [
 ];
 
 const REFUS_PERIODE = {
-  du: { champ: 'export-du', texte: 'Choisissez la date de début (« Du »).' },
-  au: { champ: 'export-au', texte: 'Choisissez la date de fin (« Au »).' },
+  du: {
+    champ: 'export-du',
+    texte: 'Vérifiez la date « Du » : jour/mois/année, par exemple 01/12/2026.'
+  },
+  au: {
+    champ: 'export-au',
+    texte: 'Vérifiez la date « Au » : jour/mois/année, par exemple 31/12/2026.'
+  },
   inversee: { champ: 'export-du', texte: 'La date de début est après la date de fin. Inversez les deux dates.' }
 };
 
@@ -454,8 +461,52 @@ function exporterPeriode() {
 function proposerMoisEnCours() {
   const aujourdhui = new Date();
   element('export-du').value =
-    dateVersChamp(new Date(aujourdhui.getFullYear(), aujourdhui.getMonth(), 1));
-  element('export-au').value = dateVersChamp(aujourdhui);
+    formaterDate(new Date(aujourdhui.getFullYear(), aujourdhui.getMonth(), 1));
+  element('export-au').value = formaterDate(aujourdhui);
+}
+
+function effacerMessagesPeriode() {
+  if (!exportEnCours) {
+    element(ZONE_PERIODE.erreur).hidden = true;
+    element(ZONE_PERIODE.info).hidden = true;
+  }
+}
+
+// Un champ de date (décision 105) : du texte jj/mm/aaaa, car un champ de date
+// du navigateur suit la langue de l'appareil (mois/jour/année en anglais). Le
+// calendrier du navigateur reste proposé par le bouton à droite du champ.
+function brancherChampDate(id) {
+  const champ = element(id);
+  const calendrier = element(`${id}-calendrier`);
+  const bouton = element(`bouton-${id}-calendrier`);
+
+  // Dès qu'une date est modifiée, l'ancien message disparaît.
+  champ.addEventListener('input', effacerMessagesPeriode);
+  // En quittant le champ : 1/12/2026 ou 01122026 devient 01/12/2026.
+  champ.addEventListener('change', () => {
+    const date = analyserDate(champ.value);
+    if (date) {
+      champ.value = formaterDate(date);
+    }
+  });
+
+  // Navigateur trop ancien pour ouvrir le calendrier : on tape la date.
+  bouton.hidden = typeof calendrier.showPicker !== 'function';
+  bouton.addEventListener('click', () => {
+    const date = analyserDate(champ.value);
+    calendrier.value = date ? dateVersIso(date) : '';
+    try {
+      calendrier.showPicker();
+    } catch (erreur) {
+      console.error(erreur);
+      champ.focus();
+    }
+  });
+  calendrier.addEventListener('change', () => {
+    // « 2026-12-01 » découpé comme du texte, sans décalage d'heure.
+    champ.value = calendrier.value.split('-').reverse().join('/');
+    effacerMessagesPeriode();
+  });
 }
 
 // À appeler une seule fois, au démarrage de l'application.
@@ -477,15 +528,8 @@ export function brancherExport() {
       proposerMoisEnCours();
     }
   });
-  // Dès qu'une date est modifiée, l'ancien message disparaît.
-  for (const id of ['export-du', 'export-au']) {
-    element(id).addEventListener('input', () => {
-      if (!exportEnCours) {
-        element(ZONE_PERIODE.erreur).hidden = true;
-        element(ZONE_PERIODE.info).hidden = true;
-      }
-    });
-  }
+  brancherChampDate('export-du');
+  brancherChampDate('export-au');
 }
 
 // À appeler quand l'entrepôt du compte connecté est connu (ou a changé :

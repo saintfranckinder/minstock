@@ -346,7 +346,6 @@ label {
   font-weight: 600;
 }
 
-input[type="date"],
 input[type="email"],
 input[type="password"],
 input[type="search"],
@@ -1655,9 +1654,38 @@ body.connecte .pied {
   column-gap: 0.75rem;
 }
 
-.periode input {
-  min-width: 0;
-  padding-right: 0.5rem;
+/* Date écrite jj/mm/aaaa, avec le bouton du calendrier à droite dans le champ
+   (décision 105). */
+.champ-date {
+  position: relative;
+  margin: 0 0 1rem;
+}
+
+.champ-date input[type="text"] {
+  margin: 0;
+  padding-right: 2.75rem;
+  padding-left: 0.625rem;
+}
+
+.champ-date .bouton-icone {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 44px;
+}
+
+/* Champ de date du navigateur : invisible, il sert seulement à ouvrir le
+   calendrier à côté du bouton. */
+.calendrier-cache {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
 }
 
 /* ---------- Suppression du compte (phase 7) ---------- */

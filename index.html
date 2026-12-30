@@ -599,17 +599,35 @@
           <h4>Historique trop long ?</h4>
           <p id="aide-export-periode" class="aide">
             Le même fichier, avec seulement les opérations faites entre deux dates
-            (comprises). Pratique à lire, mais <strong>ce n'est pas une sauvegarde
+            (comprises, écrites jj/mm/aaaa). Pratique à lire, mais <strong>ce n'est pas une sauvegarde
             complète</strong>.
           </p>
           <div class="periode">
             <div>
               <label for="export-du">Du</label>
-              <input id="export-du" type="date" aria-describedby="aide-export-periode">
+              <div class="champ-date">
+                <input id="export-du" type="text" inputmode="numeric" maxlength="10" placeholder="jj/mm/aaaa" autocomplete="off" aria-describedby="aide-export-periode">
+                <input id="export-du-calendrier" class="calendrier-cache" type="date" tabindex="-1" aria-hidden="true">
+                <button type="button" id="bouton-export-du-calendrier" class="bouton-icone" aria-label="Choisir la date de début dans le calendrier">
+                  <svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <rect x="4" y="5" width="16" height="15" rx="2"/>
+                    <path d="M4 10h16M8 3v4M16 3v4"/>
+                  </svg>
+                </button>
+              </div>
             </div>
             <div>
               <label for="export-au">Au</label>
-              <input id="export-au" type="date" aria-describedby="aide-export-periode">
+              <div class="champ-date">
+                <input id="export-au" type="text" inputmode="numeric" maxlength="10" placeholder="jj/mm/aaaa" autocomplete="off" aria-describedby="aide-export-periode">
+                <input id="export-au-calendrier" class="calendrier-cache" type="date" tabindex="-1" aria-hidden="true">
+                <button type="button" id="bouton-export-au-calendrier" class="bouton-icone" aria-label="Choisir la date de fin dans le calendrier">
+                  <svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <rect x="4" y="5" width="16" height="15" rx="2"/>
+                    <path d="M4 10h16M8 3v4M16 3v4"/>
+                  </svg>
+                </button>
+              </div>
             </div>
           </div>
           <p id="erreur-export-periode" class="message-erreur" role="alert" hidden></p>

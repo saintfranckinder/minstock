@@ -3,6 +3,7 @@
 
 import { feuilleHistorique } from './export-excel.js';
 import {
+  analyserDate,
   analyserPeriode,
   analyserPrix,
   analyserQuantite,
@@ -10,7 +11,7 @@ import {
   calculerValeurCentimes,
   calculerValeurTotaleCentimes,
   centimesVersNombre,
-  dateVersChamp,
+  dateVersIso,
   dateVersSerieExcel,
   estDansPeriode,
   formaterDate,
@@ -58,7 +59,12 @@ function normaliser(valeur) {
 
 // ----- Période de l'export (décision 104) -----
 
-const DECEMBRE = analyserPeriode('2026-12-01', '2026-12-31');
+const DECEMBRE = analyserPeriode('01/12/2026', '31/12/2026');
+
+function dateSaisie(texte) {
+  const date = analyserDate(texte);
+  return date ? formaterDateHeure(date) : 'refusée';
+}
 
 function periodeEnTexte(texteDu, texteAu) {
   const periode = analyserPeriode(texteDu, texteAu);
@@ -294,23 +300,33 @@ const ESSAIS = [
   ],
 
   // Période de l'export Excel, à l'heure de l'appareil (décision 104).
-  ['Période : champ du 01/12/2026', () => dateVersChamp(new Date(2026, 11, 1, 23, 59)), '2026-12-01'],
-  ['Période : champ du 07/01/2027 avec des zéros', () => dateVersChamp(new Date(2027, 0, 7)), '2027-01-07'],
+  ['Nom de fichier : 01/12/2026', () => dateVersIso(new Date(2026, 11, 1, 23, 59)), '2026-12-01'],
+  ['Nom de fichier : 07/01/2027 avec des zéros', () => dateVersIso(new Date(2027, 0, 7)), '2027-01-07'],
+  // Date saisie : toujours jour/mois/année (décision 105).
+  ['Date saisie : 01/12/2026 est le 1er décembre', () => dateSaisie('01/12/2026'), '01/12/2026 à 12:00 AM'],
+  ['Date saisie : 12/01/2026 est le 12 janvier', () => dateSaisie('12/01/2026'), '12/01/2026 à 12:00 AM'],
+  ['Date saisie : 1/2/2027 sans zéros', () => dateSaisie(' 1/2/2027 '), '01/02/2027 à 12:00 AM'],
+  ['Date saisie : 01-12-2026 avec des tirets', () => dateSaisie('01-12-2026'), '01/12/2026 à 12:00 AM'],
+  ['Date saisie : 01122026 sans barre oblique', () => dateSaisie('01122026'), '01/12/2026 à 12:00 AM'],
+  ['Date saisie : 12/30/2026 refusée (mois avant le jour)', () => dateSaisie('12/30/2026'), 'refusée'],
+  ['Date saisie : 01/12/26 refusée (année sur deux chiffres)', () => dateSaisie('01/12/26'), 'refusée'],
+  ['Date saisie : 2026-12-01 refusée', () => dateSaisie('2026-12-01'), 'refusée'],
+  ['Date saisie : 00/12/2026 refusée', () => dateSaisie('00/12/2026'), 'refusée'],
   [
     'Période : décembre, dernier jour compris',
-    () => periodeEnTexte('2026-12-01', '2026-12-31'),
+    () => periodeEnTexte('01/12/2026', '31/12/2026'),
     '01/12/2026 à 12:00 AM jusqu’avant 01/01/2027 à 12:00 AM'
   ],
   [
     'Période : un seul jour (29/02/2028)',
-    () => periodeEnTexte('2028-02-29', '2028-02-29'),
+    () => periodeEnTexte('29/02/2028', '29/02/2028'),
     '29/02/2028 à 12:00 AM jusqu’avant 01/03/2028 à 12:00 AM'
   ],
-  ['Période : date de début vide', () => periodeEnTexte('', '2026-12-31'), 'refus : du'],
-  ['Période : date de fin vide', () => periodeEnTexte('2026-12-01', ''), 'refus : au'],
-  ['Période : 30/02/2026 refusé (n’existe pas)', () => periodeEnTexte('2026-02-30', '2026-12-31'), 'refus : du'],
-  ['Période : année 0026 refusée (faute de frappe)', () => periodeEnTexte('0026-12-01', '2026-12-31'), 'refus : du'],
-  ['Période : dates inversées', () => periodeEnTexte('2026-12-31', '2026-12-01'), 'refus : inversee'],
+  ['Période : date de début vide', () => periodeEnTexte('', '31/12/2026'), 'refus : du'],
+  ['Période : date de fin vide', () => periodeEnTexte('01/12/2026', ''), 'refus : au'],
+  ['Période : 30/02/2026 refusé (n’existe pas)', () => periodeEnTexte('30/02/2026', '31/12/2026'), 'refus : du'],
+  ['Période : année 0026 refusée (faute de frappe)', () => periodeEnTexte('01/12/0026', '31/12/2026'), 'refus : du'],
+  ['Période : dates inversées', () => periodeEnTexte('31/12/2026', '01/12/2026'), 'refus : inversee'],
   ['Période : 01/12 à minuit est en décembre', () => estDansPeriode(new Date(2026, 11, 1), DECEMBRE), true],
   ['Période : 30/11 à 11:59 PM n’est pas en décembre', () => estDansPeriode(new Date(2026, 10, 30, 23, 59, 59, 999), DECEMBRE), false],
   ['Période : 31/12 à 11:59 PM est en décembre', () => estDansPeriode(new Date(2026, 11, 31, 23, 59, 59, 999), DECEMBRE), true],
@@ -322,7 +338,7 @@ const ESSAIS = [
   ],
   [
     'Historique de novembre : annulée en décembre, elle reste « Annulé »',
-    () => historiqueEnTexte(analyserPeriode('2026-11-01', '2026-11-30')),
+    () => historiqueEnTexte(analyserPeriode('01/11/2026', '30/11/2026')),
     'NOVEMBRE Annulé'
   ],
   [
@@ -330,7 +346,7 @@ const ESSAIS = [
     () => historiqueEnTexte(DECEMBRE),
     'DECEMBRE Terminé ; A-NOVEMBRE Terminé'
   ],
-  ['Historique d’une période sans opération', () => historiqueEnTexte(analyserPeriode('2025-01-01', '2025-01-31')), ''],
+  ['Historique d’une période sans opération', () => historiqueEnTexte(analyserPeriode('01/01/2025', '31/01/2025')), ''],
 
   // Version identique dans js/version.js et service-worker.js (décision 96).
   ['Version : service-worker.js égale à js/version.js', () => VERSION_SERVICE_WORKER, VERSION_APP]

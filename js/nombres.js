@@ -213,32 +213,39 @@ export function formaterDateHeure(date) {
 // le navigateur lirait minuit à l'heure universelle, donc la veille à 19 h en
 // Haïti.
 
-// Date -> texte d'un champ de date : « 2026-12-01 ».
-export function dateVersChamp(date) {
+// Date -> « 2026-12-01 » : noms des fichiers, et calendrier du navigateur.
+export function dateVersIso(date) {
   return `${date.getFullYear()}-${deuxChiffres(date.getMonth() + 1)}-${deuxChiffres(date.getDate())}`;
 }
 
-// Texte d'un champ de date -> date à 0 h, ou null si la date n'existe pas.
-function champVersDate(texte) {
-  const morceaux = /^(\d{4})-(\d{2})-(\d{2})$/.exec(texte);
+// Date saisie, TOUJOURS jour/mois/année (décision 105) -> date à 0 h, ou null.
+// Acceptés : 01/12/2026, 1/12/2026, 01-12-2026, 01.12.2026, « 01 12 2026 » et
+// 01122026 (certains claviers de téléphone n'ont pas de barre oblique).
+// Refusés : une année sur deux chiffres et une date qui n'existe pas.
+export function analyserDate(texte) {
+  const nettoye = texte.trim();
+  const morceaux = /^(\d{1,2})[/. -](\d{1,2})[/. -](\d{4})$/.exec(nettoye) ||
+    /^(\d{2})(\d{2})(\d{4})$/.exec(nettoye);
   if (!morceaux) {
     return null;
   }
-  const date = new Date(Number(morceaux[1]), Number(morceaux[2]) - 1, Number(morceaux[3]));
+  const [jour, mois, annee] = morceaux.slice(1).map(Number);
+  const date = new Date(annee, mois - 1, jour);
   // Le 30/02 deviendrait le 02/03 : refusé plutôt que corrigé en silence.
-  return dateVersChamp(date) === texte ? date : null;
+  const existe = date.getFullYear() === annee && date.getMonth() === mois - 1 && date.getDate() === jour;
+  return existe ? date : null;
 }
 
-// Deux champs de date -> { ok: true, du, au, fin }, premier et dernier jours
+// Deux dates saisies -> { ok: true, du, au, fin }, premier et dernier jours
 // COMPRIS ; `fin` est le début du lendemain du dernier jour. Sinon
 // { ok: false, raison }, avec 'du', 'au' (date absente ou impossible) ou
 // 'inversee'.
 export function analyserPeriode(texteDu, texteAu) {
-  const du = champVersDate(texteDu);
+  const du = analyserDate(texteDu);
   if (!du) {
     return { ok: false, raison: 'du' };
   }
-  const au = champVersDate(texteAu);
+  const au = analyserDate(texteAu);
   if (!au) {
     return { ok: false, raison: 'au' };
   }

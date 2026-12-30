@@ -250,6 +250,7 @@ Dans Excel, la ligne de titres de chaque feuille a des **flèches de filtre** : 
 
 Sous le bouton de sauvegarde, **Exporter une période** crée un fichier plus court à lire (décision 104) : choisissez « Du » et « Au » (le mois en cours est déjà proposé), puis touchez le bouton.
 
+- Les dates s'écrivent toujours **jj/mm/aaaa** (01/12/2026 est le 1er décembre), quelle que soit la langue du téléphone (décision 105). On peut taper seulement les chiffres (`01122026`), ou toucher l'icône du calendrier. Le calendrier lui-même s'affiche dans la langue du téléphone.
 - Le fichier `extrait_AAAA-MM-JJ_au_AAAA-MM-JJ.xlsx` a les mêmes feuilles ; seule la feuille `Historique (extrait)` est limitée aux opérations faites entre les deux dates, comprises (colonne « Fait le », heure de l'appareil).
 - La feuille `Stock` montre les quantités du jour de l'export, pas celles de la fin de la période.
 - Une opération annulée plus tard, en dehors de la période, garde le statut « Annulé ».
