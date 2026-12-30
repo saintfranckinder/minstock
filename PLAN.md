@@ -1324,6 +1324,36 @@ Tests non exécutés : `tests-regles.html` (règles inchangées ; chaque passage
 
 **Phase 13 terminée le 2026-12-30.** Comptes de test : pas de réponse du propriétaire ; rien n'est supprimé, ils sont donc gardés.
 
+### Après la première version : exporter une période (décision 104)
+
+**Compte rendu (2026-12-30), version `0.25.0`**
+
+Demande du propriétaire : l'historique du fichier Excel est trop long, choisir les opérations à exporter. Analyse présentée avant de coder, puis accord (« Oui, ajoute-le »). Règles Firestore inchangées (version 9), aucun nouveau fichier.
+
+Ce qui a été fait :
+
+- `js/nombres.js` : `dateVersChamp`, `analyserPeriode` (dates comprises, à l'heure de l'appareil, dates impossibles ou inversées refusées), `estDansPeriode`.
+- `js/export-excel.js` : `feuilleHistorique` et `construireClasseur` acceptent une période ; `nomDuFichierExtrait` ; messages séparés pour la sauvegarde et pour l'extrait ; mois en cours proposé à chaque ouverture de Paramètres (événement `vue-changee`).
+- `index.html`, `css/style.css` : formulaire « Historique trop long ? » dans le bloc « Sauvegarde » ; dates côte à côte à 360 pixels, l'une sous l'autre à 320.
+- `js/tests-nombres.js` : 17 essais de plus (période, et statut « Annulé » quand l'annulation est hors de la période).
+- `js/version.js` et `service-worker.js` : `0.25.0`.
+
+Tests exécutés par l'assistant dans le navigateur intégré, sur `http://localhost:8080/`, **sans connexion à un compte** : une seconde instance de Firestore, en mémoire et coupée du réseau, contenait des données inventées. La fonction d'enregistrement de SheetJS était remplacée par une capture du classeur, relu ensuite.
+
+| Test | Résultat |
+|---|---|
+| `tests-nombres.html` : **156 sur 156** | Réussi |
+| Export complet comparé à celui de la version 0.24.0 en ligne, sur 660 mouvements inventés (annulés, en attente, produit archivé) : classeurs identiques | Réussi |
+| Les extraits de 14 mois à la suite redonnent exactement les 660 lignes de l'historique complet, avec les mêmes statuts | Réussi |
+| Extrait de décembre et de novembre : bon nom de fichier, feuille `Historique (extrait)`, opérations à minuit et à 11:59 PM du bon côté ; message « Ce n'est pas une sauvegarde complète » | Réussi |
+| Date manquante, dates inversées, période sans opération : message clair, aucun fichier | Réussi |
+| Sans serveur : question « Créer le fichier quand même ? » ; réponse « Annuler » : aucun fichier | Réussi |
+| « Supprimer mon compte » : export complet | Réussi |
+| 360 et 320 pixels : rien ne dépasse, champs et bouton de 48 pixels ; validation avec la touche Entrée ; aucune erreur dans la console | Réussi |
+| Serveur local arrêté : l'application s'ouvre en 0.25.0 avec le nouveau bouton | Réussi |
+
+Tests non exécutés, à faire par le propriétaire sur le téléphone : extrait avec un vrai compte et Internet, téléchargement réel et ouverture dans Excel, choix des dates avec le calendrier du téléphone, bandeau de mise à jour.
+
 ## 3. Points à vérifier par un essai réel
 
 Ces points viennent de l'analyse et n'ont pas été testés.
@@ -1397,14 +1427,15 @@ Règles de conception retenues pour le code :
 
 ### 8.1 Phase actuelle
 
-- **Toutes les phases (0 à 13) sont terminées : la première version est complète et en ligne depuis le 2026-12-30.** Il n'y a pas de phase en cours ; toute évolution part d'une demande du propriétaire (section 8.7).
+- **Toutes les phases (0 à 13) sont terminées : la première version est complète et en ligne depuis le 2026-12-30.** Toute évolution part d'une demande du propriétaire (section 8.7).
+- **Évolution « Exporter une période » (décision 104, version 0.25.0) :** codée, testée sur l'ordinateur et commitée le 2026-12-30 ; à publier et à essayer par le propriétaire (compte rendu à la fin de la section 2).
 - **Phase 12 (audit final de sécurité) terminée le 2026-11-23.** Rapport classé par gravité dans le compte rendu de la phase 12 (section 2) : rien de grave. Suites données : **inscriptions fermées** (décision 101, version 0.24.0 ; case « Activer la création (inscription) » décochée dans la console Firebase par le propriétaire) ; **clé d'API limitée** à trois sites et trois services (décision 102, réglée par le propriétaire dans la console Google Cloud, vérifiée par l'assistant et sur le téléphone) ; **essai à deux appareils réussi**, avec et sans coupure ; `tests-regles.html` 121 sur 121, `tests-nombres.html` 139 sur 139.
 - **Toutes les fonctions prévues sont en place** (phases 0 à 11 et étapes intermédiaires) et ont été essayées sur le téléphone du propriétaire (Moto G Stylus 2024, Chrome), sauf les exceptions de la section 8.3.
-- **Versions :** application `0.24.0`, écrite dans `js/version.js` **et** dans `service-worker.js` (égalité vérifiée par `tests-nombres.html`) ; règles Firestore **version 9** (publiées le 2026-11-21, inchangées depuis) ; SDK Firebase 13.4.0 ; SheetJS 0.20.3.
+- **Versions :** application `0.25.0`, écrite dans `js/version.js` **et** dans `service-worker.js` (égalité vérifiée par `tests-nombres.html`) ; règles Firestore **version 9** (publiées le 2026-11-21, inchangées depuis) ; SDK Firebase 13.4.0 ; SheetJS 0.20.3.
 - **En ligne :** dépôt public `saintfranckinder/minstock` ; site `https://saintfranckinder.github.io/minstock/` (GitHub Pages, branche `main`, dossier racine) ; application installable (service worker, bandeau « Nouvelle version disponible »).
 - **Réglages des consoles (faits par le propriétaire) :** Firebase : inscriptions fermées ; domaine autorisé `saintfranckinder.github.io` ; comptes des amis à créer par le propriétaire (Authentication › Utilisateurs › Ajouter un utilisateur ; non confirmé qu'ils soient déjà créés). Google Cloud : clé d'API limitée (décision 102).
 - **Git, branche `main` :** historique complet avec `git log --oneline`. Commits depuis la note précédente (`ed24cc9`) : `33140cf` (étape 9b, bon imprimable, 0.19.0), `cc73456`, `96c0002` (décision 92, référence du bon, 0.20.0), `0ed7f5a` (décision 93, heure AM / PM, 0.21.0), `6796769`, `2f0e0f9` (phase 10, application installable, 0.22.0), `9c5b5ec`, `b37cec4`, `9772332`, `636395f` (décision 99, ouverture sans attendre Google, 0.22.1), `5ff3df8`, `e99cc70` (phase 11, guide « Premiers pas », 0.23.0), `fd833f2`, `ee59de3` (rapport d'audit), `bf0eafe`, `ef6628e` (décision 101, inscriptions fermées, 0.24.0), `dac1da3`, `b84fb33`, `4718f58` (décision 102, clé limitée), `bae706e`, `5b0637e`, `5a198a9` (phase 12 terminée), puis le commit de cette note.
-- **Envoi sur GitHub :** tout est envoyé jusqu'à `dc708b0` (vérifié le 2026-12-30). Reste à envoyer : le commit de cette note (`PLAN.md` et `DEMARRAGE.md` seulement). Le propriétaire envoie avec **Push origin** dans GitHub Desktop ; l'assistant ne fait jamais `git push`.
+- **Envoi sur GitHub :** tout est envoyé jusqu'à `dc708b0` (vérifié le 2026-12-30). Restent à envoyer : `a8fd557` (documentation) et le commit de la version 0.25.0. Le propriétaire envoie avec **Push origin** dans GitHub Desktop ; l'assistant ne fait jamais `git push`.
 - **Dossier de la session :** l'outil de travail s'ouvre sur `C:\GitHub\Inventory Management` ; le dépôt est `C:\GitHub\Inventory Management\inventorymanagement` (chemins complets ; `git -C <dépôt>` avec le Git de GitHub Desktop : section 5, point 2, et section 8.5, point 9).
 
 ### 8.2 Travail terminé
@@ -1499,7 +1530,7 @@ Les tests sur l'ordinateur ont été exécutés par l'assistant dans le navigate
 | `demarrer.bat`, `outils/serveur-local.ps1` | Serveur local sur `http://localhost:8080/` | 2 |
 | `.gitignore`, `.gitattributes`, `.nojekyll` | Fichiers exclus de Git (`.env*`) ; `vendor/*.js` jamais modifiés par Git ; `*.woff2` en binaire ; publication telle quelle sur GitHub Pages (décision 41) | 0, 2, identité, dépôt public |
 | `CLAUDE.md`, `DEMARRAGE.md` | Cahier des charges et méthode de travail ; `CLAUDE.md` modifié avec l'accord du propriétaire (fournisseurs, annulation, clients, 8b, 9, 10, point 10 remplacé par la décision 100, décision 101) ; `DEMARRAGE.md` mis à jour en phase 13 | 1, 42, 43, 6b, 6c, 8b à 13 |
-| `PLAN.md`, `DECISIONS.md`, `README.md` | Suivi, décisions 1 à 103, documentation | Toutes |
+| `PLAN.md`, `DECISIONS.md`, `README.md` | Suivi, décisions 1 à 104, documentation | Toutes |
 
 **Hors Git :** `.env.test` (adresses et mots de passe des comptes de test et des comptes jetables ; ignoré par Git, absent de tout l'historique, vérifié le 2026-11-22 sans afficher les valeurs) ; `C:\GitHub\Inventory Management\.claude\launch.json` (serveur local `minstock-local`, section 8.5, point 13) ; dans le dossier temporaire de la session, à recréer à chaque session : `servir-compte.ps1` (sert une fois l'adresse et le mot de passe d'un compte de test, paramètres `-CleEmail` et `-CleMotDePasse`, par exemple `TEST2_EMAIL` / `TEST2_MOT_DE_PASSE`) et `reseau-muet.ps1` (réseau qui ne répond jamais, section 8.5, point 24).
 
@@ -1538,7 +1569,7 @@ Les tests sur l'ordinateur ont été exécutés par l'assistant dans le navigate
 
 ### 8.6 Décisions prises
 
-Toutes sont dans `DECISIONS.md` (103 décisions, aucune effacée) :
+Toutes sont dans `DECISIONS.md` (104 décisions, aucune effacée) :
 
 - **1 à 7 (choix initiaux) :** Firestore en plan Spark ; connexion Google et e-mail ; quantités et prix en entiers ; `dernierMouvementId` ; GitHub Pages ; publication du code par le propriétaire.
 - **8 à 15 (audit) :** page `tests-regles.html` à la place du simulateur ; règles tolérantes au hors-ligne et suivi local des opérations ; dépôt public dès la fin de la phase 4b ; SDK local corrigé et serveur local ; règles produit-mouvement complétées ; suppression du compte avec reconnexion d'abord ; phase 4 coupée en deux ; dossier de travail.
@@ -1573,18 +1604,21 @@ Toutes sont dans `DECISIONS.md` (103 décisions, aucune effacée) :
 - **101 (phase 12, réponse du propriétaire du 2026-11-22) :** inscriptions fermées ; le propriétaire crée, désactive et fait supprimer les comptes de ses 4 ou 5 amis depuis la console Firebase ; « Créer un compte » retiré de l'écran de connexion ; texte de confidentialité « Qui peut voir vos données ? ».
 - **102 (phase 12, réglage du propriétaire du 2026-11-22) :** clé d'API limitée à trois sites (site GitHub, domaine de connexion `firebaseapp.com`, `localhost:8080`) et à trois services (Identity Toolkit, Token Service, Cloud Firestore) ; nouvelle adresse d'hébergement à ajouter aussi à la clé.
 - **103 (phase 13, accord du propriétaire du 2026-12-30) :** documentation finale sans changement de l'application ; `DEMARRAGE.md` mis à jour.
+- **104 (après la première version, accord du propriétaire du 2026-12-30) :** second bouton « Exporter une période » (extrait de l'historique entre deux dates, jamais présenté comme une sauvegarde) ; l'export complet ne change pas (complète la décision 85).
 
 Les règles de conception de la section 7 restent à respecter dans toute la suite.
 
 ### 8.7 Prochaine action précise
 
-**État au 2026-12-30 : projet terminé dans sa première version** (0.24.0) ; rien n'est en cours.
+**État au 2026-12-30 : première version terminée** (0.24.0) ; évolution 0.25.0 (décision 104) commitée, pas encore publiée ni essayée sur le téléphone.
 
-1. **Propriétaire, quand il le souhaite :**
+1. **Propriétaire, maintenant :** **Push origin** (aucune règle à publier), « Mettre à jour » sur le téléphone, vérifier « Version 0.25.0 », essayer « Exporter une période » et « Exporter le stock (Excel) », ouvrir les deux fichiers dans Excel. Noter ensuite le résultat dans le compte rendu.
+
+   **Quand il le souhaite :**
    - avant d'inviter des amis : vérifier dans la console Firebase que les e-mails sont en français (`DEMARRAGE.md`, section 3), puis créer les comptes (README, « Gérer les comptes ») ;
    - exporter régulièrement le stock en Excel et garder une copie ailleurs : c'est la seule sauvegarde ;
    - facultatif : essayer « Continuer avec Google » dans l'application installée. Si le message « La fenêtre Google a été fermée avant la fin » apparaît alors que la connexion semblait réussie, c'est probablement le défaut corrigé par Firebase 13.5.1 (compte rendu de la phase 13).
-2. **Assistant, au début d'une prochaine session** (ouverte dans `C:\GitHub\Inventory Management` ou dans `…\inventorymanagement`) : lire `CLAUDE.md`, `PLAN.md` (section 8) et `DECISIONS.md` (décisions 1 à 103) ; partir de la demande du propriétaire (`DEMARRAGE.md`, « Après la première version ») ; noter les **décisions 104 et suivantes**. Vers juin 2027, proposer de revérifier les failles connues de Firebase 13.4.0 et de SheetJS 0.20.3.
+2. **Assistant, au début d'une prochaine session** (ouverte dans `C:\GitHub\Inventory Management` ou dans `…\inventorymanagement`) : lire `CLAUDE.md`, `PLAN.md` (section 8) et `DECISIONS.md` (décisions 1 à 104) ; partir de la demande du propriétaire (`DEMARRAGE.md`, « Après la première version ») ; noter les **décisions 105 et suivantes**. Vers juin 2027, proposer de revérifier les failles connues de Firebase 13.4.0 et de SheetJS 0.20.3.
 3. **Pour tout essai sur l'ordinateur :** `preview_start` « minstock-local » (`http://localhost:8080/`) ; connexion par `servir-compte.ps1`, jamais de mot de passe dans la conversation (section 8.5, points 12 et 21) ; la copie du service worker cache les modifications tant que le numéro de version ne change pas (point 23) ; à chaque publication, changer le numéro de version dans **deux** fichiers et ajouter tout nouveau fichier à la liste de `service-worker.js` ; `tests-nombres.html` avant chaque commit ; supprimer toute page d'essai temporaire avant de commiter.
 4. **Rappels :** rappeler au propriétaire de ne pas trop compliquer l'application quand une demande ajoute de la complexité ; ne jamais faire de `git push` ; ne jamais essayer la suppression du compte avec un vrai compte ; comptes jetables seulement dans `tests-regles.html` (et créés dans la console) ; jamais d'essai touchant à `suppressionDemandee` dans la série habituelle ; ne publier que des règles compatibles avec les versions de l'application déjà ouvertes sur les téléphones ; réglages des consoles faits par le propriétaire, avec un guide pas à pas ; tester dans l'onglet au premier plan et vérifier la console dans un onglet neuf.
 

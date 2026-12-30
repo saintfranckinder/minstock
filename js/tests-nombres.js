@@ -1,14 +1,18 @@
 // Page de test de js/nombres.js : chaque ligne compare le résultat obtenu au
 // résultat attendu. Aucune connexion nécessaire, aucune donnée modifiée.
 
+import { feuilleHistorique } from './export-excel.js';
 import {
+  analyserPeriode,
   analyserPrix,
   analyserQuantite,
   calculerMargeCentimes,
   calculerValeurCentimes,
   calculerValeurTotaleCentimes,
   centimesVersNombre,
+  dateVersChamp,
   dateVersSerieExcel,
+  estDansPeriode,
   formaterDate,
   formaterDateHeure,
   formaterHeure,
@@ -50,6 +54,39 @@ function normaliser(valeur) {
     return '-0 (zéro négatif)';
   }
   return JSON.stringify(valeur);
+}
+
+// ----- Période de l'export (décision 104) -----
+
+const DECEMBRE = analyserPeriode('2026-12-01', '2026-12-31');
+
+function periodeEnTexte(texteDu, texteAu) {
+  const periode = analyserPeriode(texteDu, texteAu);
+  return periode.ok
+    ? `${formaterDateHeure(periode.du)} jusqu’avant ${formaterDateHeure(periode.fin)}`
+    : 'refus : ' + periode.raison;
+}
+
+// Mouvements inventés : une sortie de novembre annulée en décembre, et une
+// sortie de décembre.
+function mouvementInvente(id, date) {
+  const horodatage = { toDate: () => date };
+  return {
+    id, productId: 'p1', nomProduit: 'Essai', unite: 'sac', deltaMilliemes: 1000,
+    type: 'ajustement', motif: '', dateAppareil: horodatage, dateServeur: horodatage, enAttente: false
+  };
+}
+const MOUVEMENTS_INVENTES = [
+  mouvementInvente('NOVEMBRE', new Date(2026, 10, 30, 16, 0)),
+  mouvementInvente('annulation-NOVEMBRE', new Date(2026, 11, 2, 8, 0)),
+  mouvementInvente('DECEMBRE', new Date(2026, 11, 31, 23, 59, 59))
+];
+
+// « référence statut » de chaque ligne de la feuille Historique.
+function historiqueEnTexte(periode) {
+  return feuilleHistorique(MOUVEMENTS_INVENTES, [], periode).lignes
+    .map((ligne) => `${ligne[2]} ${ligne[ligne.length - 1]}`)
+    .join(' ; ');
 }
 
 const ESSAIS = [
@@ -255,6 +292,45 @@ const ESSAIS = [
     () => formaterDateHeure(new Date(2027, 0, 1, 0, 0)),
     '01/01/2027 à 12:00 AM'
   ],
+
+  // Période de l'export Excel, à l'heure de l'appareil (décision 104).
+  ['Période : champ du 01/12/2026', () => dateVersChamp(new Date(2026, 11, 1, 23, 59)), '2026-12-01'],
+  ['Période : champ du 07/01/2027 avec des zéros', () => dateVersChamp(new Date(2027, 0, 7)), '2027-01-07'],
+  [
+    'Période : décembre, dernier jour compris',
+    () => periodeEnTexte('2026-12-01', '2026-12-31'),
+    '01/12/2026 à 12:00 AM jusqu’avant 01/01/2027 à 12:00 AM'
+  ],
+  [
+    'Période : un seul jour (29/02/2028)',
+    () => periodeEnTexte('2028-02-29', '2028-02-29'),
+    '29/02/2028 à 12:00 AM jusqu’avant 01/03/2028 à 12:00 AM'
+  ],
+  ['Période : date de début vide', () => periodeEnTexte('', '2026-12-31'), 'refus : du'],
+  ['Période : date de fin vide', () => periodeEnTexte('2026-12-01', ''), 'refus : au'],
+  ['Période : 30/02/2026 refusé (n’existe pas)', () => periodeEnTexte('2026-02-30', '2026-12-31'), 'refus : du'],
+  ['Période : année 0026 refusée (faute de frappe)', () => periodeEnTexte('0026-12-01', '2026-12-31'), 'refus : du'],
+  ['Période : dates inversées', () => periodeEnTexte('2026-12-31', '2026-12-01'), 'refus : inversee'],
+  ['Période : 01/12 à minuit est en décembre', () => estDansPeriode(new Date(2026, 11, 1), DECEMBRE), true],
+  ['Période : 30/11 à 11:59 PM n’est pas en décembre', () => estDansPeriode(new Date(2026, 10, 30, 23, 59, 59, 999), DECEMBRE), false],
+  ['Période : 31/12 à 11:59 PM est en décembre', () => estDansPeriode(new Date(2026, 11, 31, 23, 59, 59, 999), DECEMBRE), true],
+  ['Période : 01/01/2027 à minuit n’est pas en décembre', () => estDansPeriode(new Date(2027, 0, 1), DECEMBRE), false],
+  [
+    'Historique complet : trois opérations, celle de novembre est annulée',
+    () => historiqueEnTexte(null),
+    'DECEMBRE Terminé ; A-NOVEMBRE Terminé ; NOVEMBRE Annulé'
+  ],
+  [
+    'Historique de novembre : annulée en décembre, elle reste « Annulé »',
+    () => historiqueEnTexte(analyserPeriode('2026-11-01', '2026-11-30')),
+    'NOVEMBRE Annulé'
+  ],
+  [
+    'Historique de décembre : l’annulation et la sortie du 31 au soir',
+    () => historiqueEnTexte(DECEMBRE),
+    'DECEMBRE Terminé ; A-NOVEMBRE Terminé'
+  ],
+  ['Historique d’une période sans opération', () => historiqueEnTexte(analyserPeriode('2025-01-01', '2025-01-31')), ''],
 
   // Version identique dans js/version.js et service-worker.js (décision 96).
   ['Version : service-worker.js égale à js/version.js', () => VERSION_SERVICE_WORKER, VERSION_APP]

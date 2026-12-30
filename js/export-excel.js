@@ -1,9 +1,14 @@
 // Export Excel (phase 9, décisions 85 à 88) : un fichier stock_AAAA-MM-JJ.xlsx
 // avec les feuilles Stock, Historique, Fournisseurs et Clients.
 //
-// L'export est TOUJOURS complet (produits archivés et tout l'historique) :
-// c'est la seule sauvegarde (décision 2). Chaque feuille porte les boutons de
-// filtre d'Excel sur sa ligne de titres : on filtre dans Excel, pas ici.
+// « Exporter le stock » est TOUJOURS complet (produits archivés et tout
+// l'historique) : c'est la seule sauvegarde (décision 2). Chaque feuille porte
+// les boutons de filtre d'Excel sur sa ligne de titres.
+//
+// « Exporter une période » (décision 104) donne un EXTRAIT : les mêmes
+// feuilles, mais l'historique entre deux dates seulement. Autre nom de fichier,
+// autre nom de feuille et autre message, pour ne jamais le prendre pour une
+// sauvegarde.
 //
 // Ce fichier ne fait que LIRE les données : il n'écrit rien dans la base.
 // SheetJS (vendor/xlsx.full.min.js, 930 Ko) n'est chargé qu'au premier
@@ -14,10 +19,14 @@ import { afficherMessage, element } from './interface.js';
 import { messageErreur } from './messages-erreur.js';
 import { LIBELLES_TYPE, idAnnulation, referenceBon } from './mouvements.js';
 import {
+  analyserPeriode,
   calculerMargeCentimes,
   calculerValeurCentimes,
   centimesVersNombre,
+  dateVersChamp,
   dateVersSerieExcel,
+  estDansPeriode,
+  formaterDate,
   milliemesVersNombre
 } from './nombres.js';
 import { libelleTypeStock } from './produits.js';
@@ -169,7 +178,20 @@ function trierMouvements(mouvements) {
   });
 }
 
-function feuilleHistorique(mouvements, produits) {
+// Garde les opérations « Fait le » pendant la période ; toutes sans période.
+function mouvementsDeLaPeriode(mouvements, periode) {
+  if (!periode) {
+    return mouvements;
+  }
+  return mouvements.filter((mouvement) => {
+    const date = enDate(mouvement.dateAppareil) || enDate(mouvement.dateServeur);
+    return date !== null && estDansPeriode(date, periode);
+  });
+}
+
+// `mouvements` : TOUJOURS tout l'historique, même avec une période. Le statut
+// « Annulé » dépend de l'annulation, qui peut être hors de la période.
+export function feuilleHistorique(mouvements, produits, periode = null) {
   const colonnes = [
     { titre: 'Fait le', largeur: 20, format: FORMAT_DATE },
     { titre: 'Reçu par le serveur le', largeur: 21, format: FORMAT_DATE },
@@ -185,7 +207,7 @@ function feuilleHistorique(mouvements, produits) {
   ];
   const produitsParId = new Map(produits.map((produit) => [produit.id, produit]));
   const ids = new Set(mouvements.map((mouvement) => mouvement.id));
-  const lignes = trierMouvements(mouvements).map((mouvement) => {
+  const lignes = trierMouvements(mouvementsDeLaPeriode(mouvements, periode)).map((mouvement) => {
     const dateAppareil = enDate(mouvement.dateAppareil);
     const dateServeur = enDate(mouvement.dateServeur);
     const produit = produitsParId.get(mouvement.productId);
@@ -208,7 +230,7 @@ function feuilleHistorique(mouvements, produits) {
       statut
     ];
   });
-  return { nom: 'Historique', colonnes, lignes };
+  return { nom: periode ? 'Historique (extrait)' : 'Historique', colonnes, lignes };
 }
 
 function feuilleCarnet(nom, fiches, avecProduitsFournis) {
@@ -253,12 +275,13 @@ function versFeuilleExcel(XLSX, feuille) {
   return page;
 }
 
-// Construit le classeur complet, sans rien enregistrer ni télécharger.
-export function construireClasseur(XLSX, donnees, devise) {
+// Construit le classeur, sans rien enregistrer ni télécharger : complet, ou
+// avec l'historique d'une `periode` seulement.
+export function construireClasseur(XLSX, donnees, devise, periode = null) {
   const classeur = XLSX.utils.book_new();
   const feuilles = [
     feuilleStock(donnees.produits, devise),
-    feuilleHistorique(donnees.mouvements, donnees.produits),
+    feuilleHistorique(donnees.mouvements, donnees.produits, periode),
     feuilleCarnet('Fournisseurs', donnees.fournisseurs, true),
     feuilleCarnet('Clients', donnees.clients, false)
   ];
@@ -270,22 +293,56 @@ export function construireClasseur(XLSX, donnees, devise) {
 
 // « stock_2026-11-21.xlsx », avec la date de l'appareil.
 export function nomDuFichier(date = new Date()) {
-  const deux = (nombre) => String(nombre).padStart(2, '0');
-  return `stock_${date.getFullYear()}-${deux(date.getMonth() + 1)}-${deux(date.getDate())}.xlsx`;
+  return `stock_${dateVersChamp(date)}.xlsx`;
 }
 
-// ---------- Bouton « Exporter » ----------
+// « extrait_2026-12-01_au_2026-12-31.xlsx »
+export function nomDuFichierExtrait(periode) {
+  return `extrait_${dateVersChamp(periode.du)}_au_${dateVersChamp(periode.au)}.xlsx`;
+}
 
+// ---------- Boutons « Exporter » ----------
+
+const ZONE_PERIODE = {
+  bouton: 'bouton-exporter-periode', erreur: 'erreur-export-periode', info: 'info-export-periode'
+};
 const BOUTONS = [
   { bouton: 'bouton-exporter', erreur: 'erreur-export', info: 'info-export' },
-  { bouton: 'bouton-exporter-suppression', erreur: 'erreur-export-suppression', info: 'info-export-suppression' }
+  { bouton: 'bouton-exporter-suppression', erreur: 'erreur-export-suppression', info: 'info-export-suppression' },
+  ZONE_PERIODE
 ];
+
+const REFUS_PERIODE = {
+  du: { champ: 'export-du', texte: 'Choisissez la date de début (« Du »).' },
+  au: { champ: 'export-au', texte: 'Choisissez la date de fin (« Au »).' },
+  inversee: { champ: 'export-du', texte: 'La date de début est après la date de fin. Inversez les deux dates.' }
+};
 
 function pluriel(nombre, singulier, plurielTexte) {
   return `${FORMAT_ENTIER.format(nombre)} ${nombre >= 2 ? plurielTexte : singulier}`;
 }
 
-async function exporter(zone) {
+// Message final de l'export complet : c'est la sauvegarde.
+function bilanComplet(nom, donnees) {
+  return `Fichier « ${nom} » créé : ` +
+    `${pluriel(donnees.produits.length, 'produit', 'produits')}, ` +
+    `${pluriel(donnees.mouvements.length, 'mouvement', 'mouvements')}, ` +
+    `${pluriel(donnees.fournisseurs.length, 'fournisseur', 'fournisseurs')}, ` +
+    `${pluriel(donnees.clients.length, 'client', 'clients')}. ` +
+    'Sur un téléphone, il se trouve dans « Téléchargements ». ' +
+    'C’est votre seule sauvegarde : gardez-en une copie ailleurs (e-mail, Google Drive, ordinateur).';
+}
+
+// Message final d'un extrait : ce n'est PAS une sauvegarde.
+function bilanExtrait(nom, donnees, nombre) {
+  return `Fichier « ${nom} » créé : ${pluriel(nombre, 'mouvement', 'mouvements')} ` +
+    `sur ${FORMAT_ENTIER.format(donnees.mouvements.length)}. ` +
+    'Sur un téléphone, il se trouve dans « Téléchargements ». ' +
+    'Ce n’est pas une sauvegarde complète : pour sauvegarder, utilisez « Exporter le stock (Excel) ».';
+}
+
+// Sans `periode` : export complet. Avec : extrait de l'historique.
+async function exporter(zone, periode = null) {
   if (!contexte || exportEnCours) {
     return;
   }
@@ -317,6 +374,21 @@ async function exporter(zone) {
       return;
     }
 
+    // Extrait vide : pas de fichier.
+    const nombreExtrait = mouvementsDeLaPeriode(donnees.mouvements, periode).length;
+    if (periode && nombreExtrait === 0) {
+      element(zone.info).hidden = true;
+      afficherMessage(
+        zone.erreur,
+        `Aucune opération du ${formaterDate(periode.du)} au ${formaterDate(periode.au)} : ` +
+        'aucun fichier créé.' +
+        (donnees.depuisCache
+          ? ' Sans connexion au serveur, seule la copie gardée sur cet appareil a été consultée.'
+          : '')
+      );
+      return;
+    }
+
     // Sans réponse du serveur : le fichier ne contiendrait que la copie gardée
     // sur cet appareil (décision 88).
     if (donnees.depuisCache) {
@@ -334,22 +406,20 @@ async function exporter(zone) {
       }
     }
 
-    const nom = nomDuFichier();
-    XLSX.writeFile(construireClasseur(XLSX, donnees, entrepot.devise), nom, { compression: true });
+    const nom = periode ? nomDuFichierExtrait(periode) : nomDuFichier();
+    XLSX.writeFile(
+      construireClasseur(XLSX, donnees, entrepot.devise, periode), nom, { compression: true });
 
-    let texte = `Fichier « ${nom} » créé : ` +
-      `${pluriel(donnees.produits.length, 'produit', 'produits')}, ` +
-      `${pluriel(donnees.mouvements.length, 'mouvement', 'mouvements')}, ` +
-      `${pluriel(donnees.fournisseurs.length, 'fournisseur', 'fournisseurs')}, ` +
-      `${pluriel(donnees.clients.length, 'client', 'clients')}. ` +
-      'Sur un téléphone, il se trouve dans « Téléchargements ». ' +
-      'C’est votre seule sauvegarde : gardez-en une copie ailleurs (e-mail, Google Drive, ordinateur).';
+    let texte = periode
+      ? bilanExtrait(nom, donnees, nombreExtrait)
+      : bilanComplet(nom, donnees);
     if (donnees.depuisCache) {
       texte += ' Attention : fait sans Internet, il peut être incomplet.';
     }
     if (donnees.enAttente) {
       texte += ' Des modifications faites sur cet appareil n’étaient pas encore confirmées par le serveur : ' +
-        'elles sont dans le fichier (les mouvements ont le statut « En attente d’envoi »).';
+        `elles sont dans le fichier${periode ? ', si elles sont de cette période' : ''} ` +
+        '(les mouvements ont le statut « En attente d’envoi »).';
     }
     afficherMessage(zone.info, texte);
   } catch (erreur) {
@@ -364,10 +434,57 @@ async function exporter(zone) {
   }
 }
 
+// « Exporter une période » : vérifie les deux dates, puis exporte l'extrait.
+function exporterPeriode() {
+  if (exportEnCours) {
+    return;
+  }
+  const periode = analyserPeriode(element('export-du').value, element('export-au').value);
+  if (!periode.ok) {
+    const refus = REFUS_PERIODE[periode.raison];
+    element(ZONE_PERIODE.info).hidden = true;
+    afficherMessage(ZONE_PERIODE.erreur, refus.texte);
+    element(refus.champ).focus();
+    return;
+  }
+  exporter(ZONE_PERIODE, periode);
+}
+
+// Propose le mois en cours : du premier du mois à aujourd'hui.
+function proposerMoisEnCours() {
+  const aujourdhui = new Date();
+  element('export-du').value =
+    dateVersChamp(new Date(aujourdhui.getFullYear(), aujourdhui.getMonth(), 1));
+  element('export-au').value = dateVersChamp(aujourdhui);
+}
+
 // À appeler une seule fois, au démarrage de l'application.
 export function brancherExport() {
   for (const zone of BOUTONS) {
-    element(zone.bouton).addEventListener('click', () => exporter(zone));
+    if (zone !== ZONE_PERIODE) {
+      element(zone.bouton).addEventListener('click', () => exporter(zone));
+    }
+  }
+
+  element('formulaire-export-periode').addEventListener('submit', (evenement) => {
+    evenement.preventDefault();
+    exporterPeriode();
+  });
+  // À chaque ouverture de Paramètres : l'application installée peut rester
+  // ouverte plusieurs jours, « aujourd'hui » doit rester juste.
+  document.addEventListener('vue-changee', (evenement) => {
+    if (evenement.detail === 'vue-parametres') {
+      proposerMoisEnCours();
+    }
+  });
+  // Dès qu'une date est modifiée, l'ancien message disparaît.
+  for (const id of ['export-du', 'export-au']) {
+    element(id).addEventListener('input', () => {
+      if (!exportEnCours) {
+        element(ZONE_PERIODE.erreur).hidden = true;
+        element(ZONE_PERIODE.info).hidden = true;
+      }
+    });
   }
 }
 

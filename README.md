@@ -49,7 +49,7 @@ Pensée par Kinder Saint Franc, programmée avec Claude Code (décision 98).
 - Ajouter, modifier et archiver un produit : nom, unité, seuil d'alerte, prix d'achat, stock de départ ; et, facultatifs, code SKU, type de stock, quantité à commander, prix de vente.
 - Enregistrer des mouvements de stock : entrée, sortie, ajustement, avec un motif facultatif.
 - Consulter l'historique : les 50 derniers mouvements, puis « Voir plus » ; y chercher par produit, par type d'opération (« sortie »…), par motif ou par la référence d'un bon (décision 92). La recherche porte sur les mouvements déjà chargés : pour chercher plus loin, touchez « Voir plus » (décision 84). Pour tout l'historique, utilisez l'export Excel.
-- Exporter tout le stock, l'historique, les fournisseurs et les clients dans un fichier Excel (Paramètres > Sauvegarde) : c'est la seule sauvegarde.
+- Exporter tout le stock, l'historique, les fournisseurs et les clients dans un fichier Excel (Paramètres > Sauvegarde) : c'est la seule sauvegarde. Un second bouton crée un extrait plus court, avec l'historique d'une période.
 - Annuler une opération faite par erreur, depuis l'historique.
 - Signaler les opérations que le serveur a refusées, même après fermeture de l'application.
 - Tableau de bord : valeur du stock (indicative), recherche par nom, alertes « Stock bas » et « Rupture », boutons rapides `−1` et `+1`.
@@ -162,7 +162,7 @@ Chaque mouvement et chaque création de produit est noté sur l'appareil jusqu'�
 
 L'icône ⚙, en haut à droite des écrans Stock, Mouvements, Fournisseurs et Clients, ouvre :
 
-- **Sauvegarde** : le bouton « Exporter le stock (Excel) » (voir « Sauvegarde : export Excel »).
+- **Sauvegarde** : les boutons « Exporter le stock (Excel) » et « Exporter une période » (voir « Sauvegarde : export Excel »).
 - **Installer MinStock** : les étapes pour chaque navigateur. Ce bloc est caché dans l'application déjà installée.
 - **Nom de l'entrepôt** : modifiable à tout moment, même sans Internet (de 1 à 100 caractères).
 - **Devise** : modifiable seulement tant que l'entrepôt ne contient aucun produit, même archivé, car changer la devise ne convertit pas les prix déjà saisis. L'application le vérifie auprès du serveur : il faut donc Internet pour changer la devise. Sans réponse du serveur, la devise reste bloquée et le bouton « Vérifier de nouveau » permet de réessayer.
@@ -232,11 +232,13 @@ Ce sont des informations sur d'autres personnes : n'enregistrer que ce qui est u
 
 **L'export est la seule sauvegarde de vos données** : l'offre gratuite de Firebase ne fait aucune sauvegarde du serveur, et la copie gardée par le navigateur n'en est pas une.
 
+**Pourquoi, alors que l'application garde déjà l'historique ?** L'historique est rangé au même endroit que le reste : dans le compte Firebase. Si le compte est supprimé, si l'on perd l'accès à l'adresse e-mail ou si le service a un problème, le stock et l'historique disparaissent ensemble. Le fichier Excel est une copie en dehors de l'application, lisible même si MinStock ne s'ouvre plus.
+
 1. Touchez ⚙ (Paramètres), puis **Exporter le stock (Excel)**, dans le bloc « Sauvegarde » en haut. Le même export est proposé sur l'écran « Supprimer mon compte ».
 2. Le fichier `stock_AAAA-MM-JJ.xlsx` (date du jour) est créé. Sur un téléphone Android, il se trouve dans **Téléchargements** ; sur un ordinateur, dans le dossier des téléchargements du navigateur.
 3. **Gardez une copie ailleurs**, par exemple : envoyez-le-vous par e-mail, ou mettez-le dans Google Drive, ou copiez-le sur un ordinateur ou une clé USB. Gardez plusieurs exports datés, pas seulement le dernier.
 
-Contenu (décisions 85 à 88), toujours complet :
+Contenu de « Exporter le stock (Excel) » (décisions 85 à 88), toujours complet :
 
 - **Stock** : tous les produits, actifs puis archivés (colonne « Archivé ») ; code SKU, type, unité, quantité, seuil, alerte, quantité à commander, prix d'achat, prix de vente, marge, valeur indicative.
 - **Historique** : tous les mouvements, du plus récent au plus ancien ; date de l'opération, date de réception par le serveur, référence (celle du bon imprimé), produit, code SKU, type, quantité (avec son signe), unité, motif, statut (« Terminé », « Annulé », « En attente d'envoi »).
@@ -244,7 +246,19 @@ Contenu (décisions 85 à 88), toujours complet :
 
 Dans Excel, la ligne de titres de chaque feuille a des **flèches de filtre** : par exemple, dans « Historique », touchez la flèche de « Produit » et ne cochez que « Riz » pour ne voir que ses mouvements. Les quantités et les montants sont de vrais nombres : Excel peut les additionner.
 
-Sans Internet, l'application prévient et propose de créer le fichier avec la copie gardée sur l'appareil, qui peut être incomplète. Chaque export lit toutes les données du compte (une lecture par produit, mouvement, fournisseur et client, sur la limite gratuite de 50 000 par jour).
+### Exporter une période (extrait)
+
+Sous le bouton de sauvegarde, **Exporter une période** crée un fichier plus court à lire (décision 104) : choisissez « Du » et « Au » (le mois en cours est déjà proposé), puis touchez le bouton.
+
+- Le fichier `extrait_AAAA-MM-JJ_au_AAAA-MM-JJ.xlsx` a les mêmes feuilles ; seule la feuille `Historique (extrait)` est limitée aux opérations faites entre les deux dates, comprises (colonne « Fait le », heure de l'appareil).
+- La feuille `Stock` montre les quantités du jour de l'export, pas celles de la fin de la période.
+- Une opération annulée plus tard, en dehors de la période, garde le statut « Annulé ».
+- S'il n'y a aucune opération entre les deux dates, aucun fichier n'est créé.
+- **Ce n'est pas une sauvegarde complète.** Pour sauvegarder, utilisez toujours « Exporter le stock (Excel) ».
+
+### Sans Internet et quota
+
+Sans Internet, l'application prévient et propose de créer le fichier avec la copie gardée sur l'appareil, qui peut être incomplète. Chaque export, même celui d'une période, lit toutes les données du compte (une lecture par produit, mouvement, fournisseur et client, sur la limite gratuite de 50 000 par jour).
 
 ## Gérer les comptes (inscriptions fermées)
 

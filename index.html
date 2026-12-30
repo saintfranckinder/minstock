@@ -593,6 +593,29 @@
         <p id="erreur-export" class="message-erreur" role="alert" hidden></p>
         <p id="info-export" class="message-info" role="status" hidden></p>
         <button type="button" id="bouton-exporter" class="bouton bouton-principal">Exporter le stock (Excel)</button>
+
+        <!-- Extrait de l'historique entre deux dates (décision 104) -->
+        <form id="formulaire-export-periode" class="export-periode" novalidate>
+          <h4>Historique trop long ?</h4>
+          <p id="aide-export-periode" class="aide">
+            Le même fichier, avec seulement les opérations faites entre deux dates
+            (comprises). Pratique à lire, mais <strong>ce n'est pas une sauvegarde
+            complète</strong>.
+          </p>
+          <div class="periode">
+            <div>
+              <label for="export-du">Du</label>
+              <input id="export-du" type="date" aria-describedby="aide-export-periode">
+            </div>
+            <div>
+              <label for="export-au">Au</label>
+              <input id="export-au" type="date" aria-describedby="aide-export-periode">
+            </div>
+          </div>
+          <p id="erreur-export-periode" class="message-erreur" role="alert" hidden></p>
+          <p id="info-export-periode" class="message-info" role="status" hidden></p>
+          <button type="submit" id="bouton-exporter-periode" class="bouton bouton-secondaire">Exporter une période</button>
+        </form>
       </div>
 
       <!-- Installer MinStock (phase 10, décision 95) : caché dans

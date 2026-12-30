@@ -208,6 +208,50 @@ export function formaterDateHeure(date) {
   return `${formaterDate(date)} à ${formaterHeure(date)}`;
 }
 
+// ---------- Période choisie pour l'export (décision 104) ----------
+// Toujours à l'heure de l'appareil. Ne jamais écrire new Date('2026-12-01') :
+// le navigateur lirait minuit à l'heure universelle, donc la veille à 19 h en
+// Haïti.
+
+// Date -> texte d'un champ de date : « 2026-12-01 ».
+export function dateVersChamp(date) {
+  return `${date.getFullYear()}-${deuxChiffres(date.getMonth() + 1)}-${deuxChiffres(date.getDate())}`;
+}
+
+// Texte d'un champ de date -> date à 0 h, ou null si la date n'existe pas.
+function champVersDate(texte) {
+  const morceaux = /^(\d{4})-(\d{2})-(\d{2})$/.exec(texte);
+  if (!morceaux) {
+    return null;
+  }
+  const date = new Date(Number(morceaux[1]), Number(morceaux[2]) - 1, Number(morceaux[3]));
+  // Le 30/02 deviendrait le 02/03 : refusé plutôt que corrigé en silence.
+  return dateVersChamp(date) === texte ? date : null;
+}
+
+// Deux champs de date -> { ok: true, du, au, fin }, premier et dernier jours
+// COMPRIS ; `fin` est le début du lendemain du dernier jour. Sinon
+// { ok: false, raison }, avec 'du', 'au' (date absente ou impossible) ou
+// 'inversee'.
+export function analyserPeriode(texteDu, texteAu) {
+  const du = champVersDate(texteDu);
+  if (!du) {
+    return { ok: false, raison: 'du' };
+  }
+  const au = champVersDate(texteAu);
+  if (!au) {
+    return { ok: false, raison: 'au' };
+  }
+  if (du > au) {
+    return { ok: false, raison: 'inversee' };
+  }
+  return { ok: true, du, au, fin: new Date(au.getFullYear(), au.getMonth(), au.getDate() + 1) };
+}
+
+export function estDansPeriode(date, periode) {
+  return date >= periode.du && date < periode.fin;
+}
+
 // Marge par unité, en centimes (décision 82) : prix de vente moins prix
 // d'achat ; négative si le produit est vendu à perte. Les deux prix sont des
 // entiers d'au plus 10^12 : la soustraction reste exacte.
