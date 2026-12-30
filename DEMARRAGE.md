@@ -8,7 +8,7 @@
 
 Le propriétaire est débutant en programmation. Chaque étape doit être expliquée simplement.
 
-**État au 2026-12-30 :** les phases 0 à 12 sont terminées et la phase 13 est en cours (voir `PLAN.md`, section 8). Les phases ci-dessous sont gardées pour mémoire. Pour une évolution, aller à « Après la première version » (fin de la section 4).
+**État au 2026-12-30 :** toutes les phases (0 à 13) sont terminées ; la première version est complète (voir `PLAN.md`, section 8). Les phases ci-dessous sont gardées pour mémoire. Pour une évolution, aller à « Après la première version » (fin de la section 4).
 
 ## 1. Règles de travail
 

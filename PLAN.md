@@ -35,7 +35,7 @@ Dépôt GitHub : `saintfranckinder/minstock`, renommé par le propriétaire le 2
 | 10 | Application installable (PWA) (décisions 94 à 99) | **Terminée le 2026-11-22** (versions 0.22.0 et 0.22.1 ; tests sur l'ordinateur réussis, `tests-nombres.html` 139 sur 139 ; sur le téléphone, selon le propriétaire : installation, mode avion, puis correction de l'ouverture lente et bandeau de mise à jour réussis) ; non confirmée : connexion Google dans l'application installée |
 | 11 | Guide « Premiers pas » à la place des données de démonstration (décision 100) | **Terminée le 2026-11-22** (version 0.23.0, tests sur l'ordinateur réussis ; essai sur le téléphone réussi selon le propriétaire) |
 | 12 | Audit final de sécurité (décisions 101 et 102) | **Terminée le 2026-11-23** (rapport présenté au propriétaire ; `tests-regles.html` 121 sur 121, `tests-nombres.html` 139 sur 139 ; inscriptions fermées, version 0.24.0 ; clé d'API limitée ; essai à deux appareils réussi, avec et sans coupure) |
-| 13 | Documentation et publication finale (décision 103) | **En cours** : documentation faite le 2026-12-30, failles revérifiées, site en ligne contrôlé sur l'ordinateur ; restent l'essai final du propriétaire sur le téléphone et sa décision sur les comptes de test |
+| 13 | Documentation et publication finale (décision 103) | **Terminée le 2026-12-30** (documentation finale en ligne, failles revérifiées, site contrôlé sur l'ordinateur ; essai final réussi selon le propriétaire). **Première version complète.** |
 
 ## 2. Détail des phases : résultat attendu et tests
 
@@ -1320,6 +1320,10 @@ Tests non exécutés : `tests-regles.html` (règles inchangées ; chaque passage
 
 **Constat important :** l'historique de `test-phase3@example.com` contient des opérations du 2026-12-15 (« Ciment » +12,5, motif « Ajout de stock »), sans doute faites par le propriétaire. Ce compte semble donc lui servir aussi : **ne jamais le supprimer** sans lui demander s'il contient des données utiles et sans export préalable.
 
+**Essai final (2026-12-30), fait par le propriétaire :** « Tout marche, je n'ai pas essayé l'option facultative ». Guide donné : version 0.24.0, `+1` puis `−1` et « Synchronisé », export ouvert dans Excel, réouverture en mode avion ; option non essayée : « Continuer avec Google » dans l'application installée. Envoi sur GitHub vérifié par l'assistant (`dc708b0`, README final en ligne).
+
+**Phase 13 terminée le 2026-12-30.** Comptes de test : pas de réponse du propriétaire ; rien n'est supprimé, ils sont donc gardés.
+
 ## 3. Points à vérifier par un essai réel
 
 Ces points viennent de l'analyse et n'ont pas été testés.
@@ -1389,18 +1393,18 @@ Règles de conception retenues pour le code :
 
 ## 8. Note de passation
 
-*Mise à jour le 2026-12-30, pendant la phase 13 (sections 8.1, 8.3 et 8.7 ; le reste date du 2026-11-23). Ne pas recommencer le projet ni réécrire le code qui fonctionne : reprendre à la section 8.7.*
+*Mise à jour le 2026-12-30, à la fin de la phase 13 (sections 8.1, 8.2, 8.3 et 8.7 ; le reste date du 2026-11-23). Ne pas recommencer le projet ni réécrire le code qui fonctionne : reprendre à la section 8.7.*
 
 ### 8.1 Phase actuelle
 
-- **Phase 13 (documentation et publication finale) en cours, accord du propriétaire le 2026-12-30.** Documentation faite, failles revérifiées, site en ligne contrôlé sur l'ordinateur (compte rendu en section 2). Restent l'essai final du propriétaire et sa décision sur les comptes de test (section 8.7).
+- **Toutes les phases (0 à 13) sont terminées : la première version est complète et en ligne depuis le 2026-12-30.** Il n'y a pas de phase en cours ; toute évolution part d'une demande du propriétaire (section 8.7).
 - **Phase 12 (audit final de sécurité) terminée le 2026-11-23.** Rapport classé par gravité dans le compte rendu de la phase 12 (section 2) : rien de grave. Suites données : **inscriptions fermées** (décision 101, version 0.24.0 ; case « Activer la création (inscription) » décochée dans la console Firebase par le propriétaire) ; **clé d'API limitée** à trois sites et trois services (décision 102, réglée par le propriétaire dans la console Google Cloud, vérifiée par l'assistant et sur le téléphone) ; **essai à deux appareils réussi**, avec et sans coupure ; `tests-regles.html` 121 sur 121, `tests-nombres.html` 139 sur 139.
 - **Toutes les fonctions prévues sont en place** (phases 0 à 11 et étapes intermédiaires) et ont été essayées sur le téléphone du propriétaire (Moto G Stylus 2024, Chrome), sauf les exceptions de la section 8.3.
 - **Versions :** application `0.24.0`, écrite dans `js/version.js` **et** dans `service-worker.js` (égalité vérifiée par `tests-nombres.html`) ; règles Firestore **version 9** (publiées le 2026-11-21, inchangées depuis) ; SDK Firebase 13.4.0 ; SheetJS 0.20.3.
 - **En ligne :** dépôt public `saintfranckinder/minstock` ; site `https://saintfranckinder.github.io/minstock/` (GitHub Pages, branche `main`, dossier racine) ; application installable (service worker, bandeau « Nouvelle version disponible »).
 - **Réglages des consoles (faits par le propriétaire) :** Firebase : inscriptions fermées ; domaine autorisé `saintfranckinder.github.io` ; comptes des amis à créer par le propriétaire (Authentication › Utilisateurs › Ajouter un utilisateur ; non confirmé qu'ils soient déjà créés). Google Cloud : clé d'API limitée (décision 102).
 - **Git, branche `main` :** historique complet avec `git log --oneline`. Commits depuis la note précédente (`ed24cc9`) : `33140cf` (étape 9b, bon imprimable, 0.19.0), `cc73456`, `96c0002` (décision 92, référence du bon, 0.20.0), `0ed7f5a` (décision 93, heure AM / PM, 0.21.0), `6796769`, `2f0e0f9` (phase 10, application installable, 0.22.0), `9c5b5ec`, `b37cec4`, `9772332`, `636395f` (décision 99, ouverture sans attendre Google, 0.22.1), `5ff3df8`, `e99cc70` (phase 11, guide « Premiers pas », 0.23.0), `fd833f2`, `ee59de3` (rapport d'audit), `bf0eafe`, `ef6628e` (décision 101, inscriptions fermées, 0.24.0), `dac1da3`, `b84fb33`, `4718f58` (décision 102, clé limitée), `bae706e`, `5b0637e`, `5a198a9` (phase 12 terminée), puis le commit de cette note.
-- **Envoi sur GitHub :** le propriétaire a essayé la version 0.24.0 en ligne le 2026-11-22 : les commits jusqu'à `ef6628e` ont donc été envoyés. **Reste à envoyer**, documentation seulement (`PLAN.md`, `DECISIONS.md`, `README.md`, `DEMARRAGE.md`) : de `dac1da3` au commit de la phase 13 du 2026-12-30. Le propriétaire envoie avec **Push origin** dans GitHub Desktop ; l'assistant ne fait jamais `git push`.
+- **Envoi sur GitHub :** tout est envoyé jusqu'à `dc708b0` (vérifié le 2026-12-30). Reste à envoyer : le commit de cette note (`PLAN.md` et `DEMARRAGE.md` seulement). Le propriétaire envoie avec **Push origin** dans GitHub Desktop ; l'assistant ne fait jamais `git push`.
 - **Dossier de la session :** l'outil de travail s'ouvre sur `C:\GitHub\Inventory Management` ; le dépôt est `C:\GitHub\Inventory Management\inventorymanagement` (chemins complets ; `git -C <dépôt>` avec le Git de GitHub Desktop : section 5, point 2, et section 8.5, point 9).
 
 ### 8.2 Travail terminé
@@ -1433,15 +1437,15 @@ Règles de conception retenues pour le code :
 | Ouverture hors ligne | L'ouverture n'attend plus Google ni plus de 4 secondes la vérification du compte (décision 99) : de « jamais » à 4,5 secondes avec un réseau qui ne répond pas | compte rendu dans la phase 10 ; essai sur le téléphone réussi (version 0.22.1) |
 | 11 | Guide « Premiers pas » sur l'accueil vide, à la place des données de démonstration (décision 100) | compte rendu de la phase 11 ; essai sur le téléphone réussi (version 0.23.0) |
 | 12 | Audit de sécurité (secrets dans tout l'historique Git, règles, code, bibliothèques, site en ligne, service worker) ; inscriptions fermées et texte « Qui peut voir vos données ? » (décision 101) ; clé d'API limitée (décision 102) ; essai à deux appareils | `tests-regles.html` : 121 sur 121 ; `tests-nombres.html` : 139 sur 139 ; compte rendu de la phase 12 ; essais du propriétaire réussis (version 0.24.0, clé limitée, deux appareils) |
+| 13 | README complet (sommaire, publication d'une version, changement d'hébergeur, limites), `DEMARRAGE.md` mis à jour, failles connues revérifiées (décision 103) ; application inchangée | `tests-nombres.html` : 139 sur 139, en local et en ligne ; 43 fichiers en ligne identiques ; compte rendu de la phase 13 ; essai final du propriétaire réussi |
 
 Les tests sur l'ordinateur ont été exécutés par l'assistant dans le navigateur intégré, sur `http://localhost:8080/`, avec les comptes de test (et des comptes jetables pour la phase 7). Tests sur smartphone faits par le propriétaire (Moto G Stylus 2024, Chrome), sur le site en ligne, tous réussis : le 2026-11-18 (dépôt public, phases 5, 6, 6b, identité, compteurs, phase 7 avec un compte jetable) ; le 2026-11-19 (phase 8 en mode avion) ; le 2026-11-20 (phase 6c, accueil épuré) ; le 2026-11-21 (phases 8b, recherche dans l'historique, 9) ; le 2026-11-22 (étape 9b, décisions 92 et 93, phase 10, décision 99, phase 11, décisions 101 et 102) ; le 2026-11-23 (essai à deux appareils).
 
 ### 8.3 Travail restant
 
-**Phase 13 :** README, `DEMARRAGE.md` et failles connues faits le 2026-12-30 (compte rendu en section 2). Restent :
+**Aucune étape obligatoire ne reste.**
 
-1. **Test du lien final** par le propriétaire, sur le téléphone, avec un export ouvert dans Excel (guide en section 8.7).
-2. **Nettoyage**, seulement avec l'accord du propriétaire (recommandation de l'assistant : tout garder, et surtout `test-phase3@example.com`, que le propriétaire utilise aussi) : comptes de test `test-phase3@example.com`, `test-isolation@example.org`, `test-suppression-1@example.com` et leurs données ; `.env.test`. Après, l'assistant ne peut plus faire d'essais sans recréer des comptes (dans la console, puisque les inscriptions sont fermées). Le propriétaire peut supprimer l'ancienne copie inutilisée `C:\Inventory Management`.
+**Facultatif : nettoyage**, seulement si le propriétaire le demande (recommandation de l'assistant : tout garder, et surtout `test-phase3@example.com`, dont le propriétaire semble se servir aussi) : comptes de test `test-phase3@example.com`, `test-isolation@example.org`, `test-suppression-1@example.com` et leurs données ; `.env.test`. Après, l'assistant ne peut plus faire d'essais sans recréer des comptes (dans la console, puisque les inscriptions sont fermées). Le propriétaire peut supprimer l'ancienne copie inutilisée `C:\Inventory Management`.
 
 **Essais du propriétaire jamais confirmés :**
 
@@ -1449,7 +1453,6 @@ Les tests sur l'ordinateur ont été exécutés par l'assistant dans le navigate
 - refus d'un compte Google inconnu depuis la fermeture des inscriptions (message « les inscriptions sont fermées ») ;
 - comptes des amis : création dans la console, e-mail « Mot de passe oublié » reçu en français, première connexion et premier lancement ;
 - restes de la phase 3 : même adresse par les deux méthodes (désormais : compte créé par le propriétaire, puis « Continuer avec Google » avec la même adresse) ; message « fenêtre Google bloquée » sur le téléphone (vu sur l'ordinateur le 2026-11-22) ;
-- ouverture du fichier Excel dans Excel ou sur le téléphone (dates AM / PM, colonne « Référence ») ;
 - iPhone, Samsung Internet, Edge, Firefox : jamais essayés.
 
 **Points de l'audit laissés de côté** (à reproposer seulement si le propriétaire en reparle) : retouche de la pastille « Synchronisé » qui touche ⚙ à 320 pixels (proposée deux fois, sans réponse) ; politique de sécurité du contenu (CSP) et App Check, écartés pour l'instant (compte rendu de la phase 12).
@@ -1575,17 +1578,13 @@ Les règles de conception de la section 7 restent à respecter dans toute la sui
 
 ### 8.7 Prochaine action précise
 
-**État au 2026-12-30 :** documentation de la phase 13 faite et commitée ; rien n'est en cours dans le code (version 0.24.0).
+**État au 2026-12-30 : projet terminé dans sa première version** (0.24.0) ; rien n'est en cours.
 
-1. **Propriétaire :** **Push origin** (documentation seulement : ni règle à publier, ni bandeau de mise à jour). Puis l'essai final sur le téléphone :
-   1. ouvrir MinStock installée, vérifier « Version 0.24.0 » en bas de Paramètres ;
-   2. faire `+1` puis `−1` sur un produit, attendre « Synchronisé » ;
-   3. Paramètres › « Exporter le stock (Excel) » ; ouvrir le fichier dans Excel : quatre feuilles, dates avec AM ou PM, colonne « Référence » ;
-   4. mode avion, fermer puis rouvrir l'application : elle s'ouvre avec les produits ;
-   5. facultatif : « Continuer avec Google » dans l'application installée. Si le message « La fenêtre Google a été fermée avant la fin » apparaît alors que la connexion semblait réussie, c'est probablement le défaut corrigé par Firebase 13.5.1 (compte rendu de la phase 13).
-
-   Répondre aussi à la question : garder les comptes de test (recommandé) ou les supprimer ? Avant d'inviter des amis : vérifier dans la console Firebase que les e-mails sont en français (`DEMARRAGE.md`, section 3).
-2. **Assistant, au début de la prochaine session** (ouverte dans `C:\GitHub\Inventory Management` ou dans `…\inventorymanagement`) : lire `CLAUDE.md`, `PLAN.md` (section 8) et `DECISIONS.md` (décisions 1 à 103). Noter le résultat de l'essai final et la décision sur les comptes de test (**décisions 104 et suivantes**), puis déclarer la phase 13 terminée et écrire une courte note de fin de projet.
+1. **Propriétaire, quand il le souhaite :**
+   - avant d'inviter des amis : vérifier dans la console Firebase que les e-mails sont en français (`DEMARRAGE.md`, section 3), puis créer les comptes (README, « Gérer les comptes ») ;
+   - exporter régulièrement le stock en Excel et garder une copie ailleurs : c'est la seule sauvegarde ;
+   - facultatif : essayer « Continuer avec Google » dans l'application installée. Si le message « La fenêtre Google a été fermée avant la fin » apparaît alors que la connexion semblait réussie, c'est probablement le défaut corrigé par Firebase 13.5.1 (compte rendu de la phase 13).
+2. **Assistant, au début d'une prochaine session** (ouverte dans `C:\GitHub\Inventory Management` ou dans `…\inventorymanagement`) : lire `CLAUDE.md`, `PLAN.md` (section 8) et `DECISIONS.md` (décisions 1 à 103) ; partir de la demande du propriétaire (`DEMARRAGE.md`, « Après la première version ») ; noter les **décisions 104 et suivantes**. Vers juin 2027, proposer de revérifier les failles connues de Firebase 13.4.0 et de SheetJS 0.20.3.
 3. **Pour tout essai sur l'ordinateur :** `preview_start` « minstock-local » (`http://localhost:8080/`) ; connexion par `servir-compte.ps1`, jamais de mot de passe dans la conversation (section 8.5, points 12 et 21) ; la copie du service worker cache les modifications tant que le numéro de version ne change pas (point 23) ; à chaque publication, changer le numéro de version dans **deux** fichiers et ajouter tout nouveau fichier à la liste de `service-worker.js` ; `tests-nombres.html` avant chaque commit ; supprimer toute page d'essai temporaire avant de commiter.
 4. **Rappels :** rappeler au propriétaire de ne pas trop compliquer l'application quand une demande ajoute de la complexité ; ne jamais faire de `git push` ; ne jamais essayer la suppression du compte avec un vrai compte ; comptes jetables seulement dans `tests-regles.html` (et créés dans la console) ; jamais d'essai touchant à `suppressionDemandee` dans la série habituelle ; ne publier que des règles compatibles avec les versions de l'application déjà ouvertes sur les téléphones ; réglages des consoles faits par le propriétaire, avec un guide pas à pas ; tester dans l'onglet au premier plan et vérifier la console dans un onglet neuf.
 
