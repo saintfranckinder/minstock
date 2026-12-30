@@ -4,15 +4,49 @@ Application web de gestion de stock pour un entrepôt, utilisable sur ordinateur
 
 Pensée par Kinder Saint Franc, programmée avec Claude Code (décision 98).
 
-Le projet est en cours de construction. L'avancement est suivi dans `PLAN.md`.
+**La première version est complète et en ligne :** `https://saintfranckinder.github.io/minstock/`. Les comptes sont créés par le propriétaire (voir « Gérer les comptes »). Le numéro de version s'affiche en bas de Paramètres ; le suivi du projet est dans `PLAN.md`.
 
-## Ce que l'application fait pour l'instant
+## Sommaire
+
+**Utiliser MinStock**
+
+- [Ce que fait l'application](#ce-que-fait-lapplication)
+- [Application installable et mises à jour](#application-installable-et-mises-à-jour)
+- [Tableau de bord](#tableau-de-bord)
+- [Mouvements de stock](#mouvements-de-stock) : annuler une opération, imprimer un bon
+- [Paramètres](#paramètres)
+- [Synchronisation et utilisation sans Internet](#synchronisation-et-utilisation-sans-internet)
+- [Carnet de fournisseurs](#carnet-de-fournisseurs) et [carnet de clients](#carnet-de-clients)
+- [Sauvegarde : export Excel](#sauvegarde--export-excel)
+- [Supprimer son compte](#supprimer-son-compte)
+- [Saisie des nombres](#saisie-des-nombres)
+- [Limites connues](#limites-connues)
+
+**Gérer MinStock (propriétaire)**
+
+- [Gérer les comptes](#gérer-les-comptes-inscriptions-fermées)
+- [Même adresse e-mail avec les deux méthodes](#même-adresse-e-mail-avec-les-deux-méthodes)
+- [Version en ligne (GitHub Pages)](#version-en-ligne-github-pages)
+- [Publier une nouvelle version](#publier-une-nouvelle-version)
+- [Changer d'hébergeur](#changer-dhébergeur)
+
+**Modifier et tester**
+
+- [Technologies](#technologies)
+- [Identité visuelle](#identité-visuelle)
+- [Ouvrir l'application sur cet ordinateur](#ouvrir-lapplication-sur-cet-ordinateur)
+- [Publier les règles de sécurité](#publier-les-règles-de-sécurité)
+- [Tester les règles de sécurité](#tester-les-règles-de-sécurité)
+- [Tester les conversions de nombres](#tester-les-conversions-de-nombres)
+- [Organisation des fichiers](#organisation-des-fichiers)
+
+## Ce que fait l'application
 
 - Se connecter, avec Google ou avec une adresse e-mail et un mot de passe. Les inscriptions sont fermées : le propriétaire crée les comptes de ses amis dans la console Firebase (décision 101, voir « Gérer les comptes »).
 - Demander un nouveau mot de passe (« Mot de passe oublié »).
 - Créer son entrepôt au premier lancement : nom et devise.
 - Afficher le texte de confidentialité depuis l'écran de connexion.
-- Ajouter, modifier et archiver un produit : nom, unité, seuil d'alerte, prix d'achat, stock de départ ; et, facultatifs, code SKU, type de stock, quantité à commander, prix de vente (phase 8b).
+- Ajouter, modifier et archiver un produit : nom, unité, seuil d'alerte, prix d'achat, stock de départ ; et, facultatifs, code SKU, type de stock, quantité à commander, prix de vente.
 - Enregistrer des mouvements de stock : entrée, sortie, ajustement, avec un motif facultatif.
 - Consulter l'historique : les 50 derniers mouvements, puis « Voir plus » ; y chercher par produit, par type d'opération (« sortie »…), par motif ou par la référence d'un bon (décision 92). La recherche porte sur les mouvements déjà chargés : pour chercher plus loin, touchez « Voir plus » (décision 84). Pour tout l'historique, utilisez l'export Excel.
 - Exporter tout le stock, l'historique, les fournisseurs et les clients dans un fichier Excel (Paramètres > Sauvegarde) : c'est la seule sauvegarde.
@@ -24,10 +58,18 @@ Le projet est en cours de construction. L'avancement est suivi dans `PLAN.md`.
 - Carnet de clients : même fonctionnement que les fournisseurs, pour les clients réguliers (« VIP » s'écrit dans les notes).
 - Indicateur de synchronisation en haut de l'écran ; avertissement avant de se déconnecter s'il reste des modifications non envoyées ; effacement des données de l'appareil (appareil partagé).
 - Accueil épuré : une ligne par produit, fiche du produit dans un panneau qui monte du bas, barre de navigation en bas (Stock, Mouvements, Fournisseurs, Clients), Paramètres derrière l'icône ⚙.
-- S'installer sur le téléphone comme une application (icône MinStock, plein écran) et se rouvrir sans Internet après une première visite (phase 10).
-- Guide « Premiers pas » sur l'accueil d'un entrepôt sans produit : quatre étapes (ajouter un produit, faire une entrée ou une sortie, suivre les mouvements, sauvegarder). Il remplace les données de démonstration : rien n'est écrit dans le compte (phase 11, décision 100).
+- S'installer sur le téléphone comme une application (icône MinStock, plein écran) et se rouvrir sans Internet après une première visite.
+- Guide « Premiers pas » sur l'accueil d'un entrepôt sans produit : quatre étapes (ajouter un produit, faire une entrée ou une sortie, suivre les mouvements, sauvegarder). Rien n'est écrit dans le compte (décision 100).
 
-## Application installable et mises à jour (phase 10)
+## Technologies
+
+- **Interface :** HTML, CSS et JavaScript, sans framework ni étape de compilation. Les fichiers du dépôt sont ceux que le navigateur reçoit.
+- **Comptes et données :** Firebase Authentication et Cloud Firestore, offre gratuite Spark. Les règles de `firestore.rules` séparent les comptes et vérifient chaque mouvement de stock.
+- **Export Excel :** SheetJS, copié dans `vendor/` comme le SDK Firebase, en version fixe : l'application ne dépend d'aucun autre serveur pour s'ouvrir.
+- **Hors ligne :** mémoire locale de Firestore pour les données, service worker pour les fichiers de l'application.
+- **Hébergement :** GitHub Pages, ou tout autre hébergeur de fichiers statiques (voir « Changer d'hébergeur »).
+
+## Application installable et mises à jour
 
 - **Installer :** depuis le menu du navigateur ; les étapes pour Chrome, Samsung Internet, Edge, Firefox, Safari sur iPhone et l'ordinateur sont dans Paramètres, bloc « Installer MinStock » (décision 95). Il n'y a pas de bouton « Installer » dans l'application : il ne marcherait que dans certains navigateurs. Un lien reçu par WhatsApp s'ouvre d'abord dans le navigateur.
 - **Sans Internet :** après une première ouverture avec Internet, l'application se rouvre en mode avion, export Excel et bon imprimable compris. Le service worker (`service-worker.js`) garde seulement les fichiers de l'application ; il ne garde jamais les échanges avec Firebase : les données restent gérées par la mémoire hors ligne de Firebase, comme avant (décision 96).
@@ -66,7 +108,7 @@ Disposition « accueil épuré » (décision 74), d'après la maquette du propri
   - « Rupture » (rouge) quand la quantité est à 0 ou en dessous.
 - **Boutons `+1` et `−1`** : chaque appui enregistre aussitôt une entrée ou une sortie d'une unité du produit (un sac, un kg…), sans motif, exactement comme un mouvement saisi dans le formulaire. Chaque appui laisse une ligne dans l'historique et coûte deux écritures du quota gratuit : pour une grande quantité, utiliser « Mouvement de stock ». Si un `−1` rendait le stock négatif, le formulaire s'ouvre déjà rempli, avec l'avertissement : rien n'est envoyé sans confirmation.
 
-### Code SKU, type de stock, quantité à commander, prix de vente (phase 8b)
+### Code SKU, type de stock, quantité à commander, prix de vente
 
 Dans le formulaire d'un produit (décisions 78 à 82) :
 
@@ -97,7 +139,7 @@ Dans l'historique, chaque opération propose « Annuler cette opération ». Une
 - Une opération ne peut être annulée qu'une fois. Si on l'annule sur deux appareils, le serveur refuse la seconde fois et l'application l'indique : rien n'est compté deux fois.
 - Le bouton n'apparaît pas sur une annulation (une annulation ne s'annule pas : refaire l'opération voulue), sur une opération déjà annulée, sur une opération encore « En attente de synchronisation », ni sur un produit archivé.
 
-### Imprimer le bon d'une opération (étape 9b)
+### Imprimer le bon d'une opération
 
 Chaque ligne de l'historique a un bouton **« Imprimer »**, en haut à droite. Il ouvre la fenêtre d'impression du navigateur : choisir une imprimante, ou **« Enregistrer au format PDF »** pour garder le bon ou l'envoyer (par exemple par WhatsApp).
 
@@ -120,6 +162,8 @@ Chaque mouvement et chaque création de produit est noté sur l'appareil jusqu'�
 
 L'icône ⚙, en haut à droite des écrans Stock, Mouvements, Fournisseurs et Clients, ouvre :
 
+- **Sauvegarde** : le bouton « Exporter le stock (Excel) » (voir « Sauvegarde : export Excel »).
+- **Installer MinStock** : les étapes pour chaque navigateur. Ce bloc est caché dans l'application déjà installée.
 - **Nom de l'entrepôt** : modifiable à tout moment, même sans Internet (de 1 à 100 caractères).
 - **Devise** : modifiable seulement tant que l'entrepôt ne contient aucun produit, même archivé, car changer la devise ne convertit pas les prix déjà saisis. L'application le vérifie auprès du serveur : il faut donc Internet pour changer la devise. Sans réponse du serveur, la devise reste bloquée et le bouton « Vérifier de nouveau » permet de réessayer.
 - **Compte** : l'adresse du compte connecté et le bouton « Se déconnecter ».
@@ -160,7 +204,7 @@ Une fois l'entrepôt chargé, l'application demande au navigateur de ne pas effa
 
 ## Carnet de fournisseurs
 
-Le bouton « Fournisseurs », sur l'écran des produits, ouvre le carnet. Il est indépendant du stock : il ne crée et ne modifie aucun mouvement.
+« Fournisseurs », dans la barre en bas de l'écran, ouvre le carnet. Il est indépendant du stock : il ne crée et ne modifie aucun mouvement.
 
 - **Fiche d'un fournisseur :** nom (obligatoire), téléphone, WhatsApp, e-mail, adresse, produits fournis (texte libre, par exemple « ciment, fer ») et notes.
 - **Limites :** nom 100 caractères ; téléphone et WhatsApp 30 caractères, seulement des chiffres, des espaces et `+ - ( ) .` ; e-mail 254 caractères, de la forme `nom@exemple.com` ; adresse 200 ; produits fournis 500 ; notes 1 000.
@@ -174,7 +218,7 @@ Ce sont des informations sur d'autres personnes : n'enregistrer que ce qui est u
 
 ## Carnet de clients
 
-Le bouton « Clients », sur l'écran des produits, ouvre un carnet qui fonctionne exactement comme celui des fournisseurs (décisions 72 et 73).
+« Clients », dans la barre en bas de l'écran, ouvre un carnet qui fonctionne exactement comme celui des fournisseurs (décisions 72 et 73).
 
 - **Fiche d'un client :** nom (obligatoire), téléphone, WhatsApp, e-mail, adresse et notes. Mêmes limites que les fournisseurs (notes : 1 000 caractères).
 - **Clients VIP :** il n'y a pas de case VIP. Écrivez « VIP » dans les notes, puis tapez `vip` dans la recherche pour n'afficher que ces clients.
@@ -184,7 +228,7 @@ Le bouton « Clients », sur l'écran des produits, ouvre un carnet qui fonction
 
 Ce sont des informations sur d'autres personnes : n'enregistrer que ce qui est utile, et supprimer un client dont on n'a plus besoin.
 
-## Sauvegarde : export Excel (phase 9)
+## Sauvegarde : export Excel
 
 **L'export est la seule sauvegarde de vos données** : l'offre gratuite de Firebase ne fait aucune sauvegarde du serveur, et la copie gardée par le navigateur n'en est pas une.
 
@@ -214,7 +258,7 @@ MinStock est partagée avec quelques amis. Personne ne peut créer de compte soi
 | Bloquer un ami | Sur sa ligne, menu ⋮ › **Désactiver le compte**. Réversible (« Activer le compte ») ; ses données restent. MinStock lui affiche « Ce compte a été désactivé. Contactez le propriétaire de MinStock. » |
 | Supprimer complètement | D'abord, l'ami touche **« Supprimer mon compte »** dans MinStock (Paramètres) : cela efface ses données. Supprimer seulement le compte dans la console laisserait ses données dans la base. |
 
-- Les amis se connectent par **adresse e-mail et mot de passe** : « Continuer avec Google » demanderait que Google crée un compte, ce qui est refusé (message « les inscriptions sont fermées »).
+- Les amis se connectent par **adresse e-mail et mot de passe**. Avec « Continuer avec Google », une adresse inconnue est refusée (message « les inscriptions sont fermées ») ; pour une adresse qui a déjà un compte, voir « Même adresse e-mail avec les deux méthodes ».
 - **Qui voit quoi :** dans la console, le propriétaire peut techniquement voir l'adresse e-mail de chaque compte, ses dates de création et de dernière connexion, et les données enregistrées (stock, historique, fournisseurs, clients) ; jamais les mots de passe. Le texte « Confidentialité » de l'application le dit, avec l'engagement de ne pas consulter ces données sans demande et de ne jamais les partager.
 - L'écran « Créer un compte » reste dans le code, sans lien qui y mène : pour rouvrir les inscriptions, recocher la case dans la console et remettre le lien.
 
@@ -289,8 +333,8 @@ Ces essais créent dans le compte de test deux produits « Produit d'essai (règ
 
 Une adresse e-mail correspond toujours à un seul compte et aux mêmes données.
 
-- Compte créé avec Google, puis inscription par mot de passe avec la même adresse : refusé. Il faut se connecter avec Google, ou utiliser « Mot de passe oublié » pour ajouter un mot de passe au compte.
-- Compte créé par mot de passe avec une adresse Gmail, puis connexion avec Google : Google prend le dessus et l'ancien mot de passe ne fonctionne plus. « Mot de passe oublié » permet d'en recréer un.
+- Compte créé par le propriétaire (adresse et mot de passe), puis « Continuer avec Google » avec la même adresse Gmail : selon Firebase, Google prend le dessus et l'ancien mot de passe ne fonctionne plus ; « Mot de passe oublié » permet d'en recréer un. Ce cas n'a pas été essayé depuis la fermeture des inscriptions : le plus simple est de garder l'adresse et le mot de passe.
+- Compte créé avec Google, avant la fermeture des inscriptions : continuer avec Google, ou utiliser « Mot de passe oublié » pour lui ajouter un mot de passe.
 - Pour ne pas révéler quelles adresses ont un compte, l'application répond de la même façon à un mauvais mot de passe et à une adresse inconnue.
 
 ## Organisation des fichiers
@@ -299,41 +343,74 @@ Une adresse e-mail correspond toujours à un seul compte et aux mêmes données.
 |---|---|
 | `index.html`, `css/`, `js/` | L'application |
 | `images/` | Symbole du logo MinStock (SVG) ; `images/icones/` : icônes PNG de l'application installée (192, 512, « maskable » 512, iPhone 180) |
-| `manifest.webmanifest` | Nom, icônes et couleurs de l'application installée (phase 10) |
-| `service-worker.js` | Copie des fichiers de l'application pour l'ouverture sans Internet, et mises à jour (phase 10) |
+| `manifest.webmanifest` | Nom, icônes et couleurs de l'application installée |
+| `service-worker.js` | Copie des fichiers de l'application pour l'ouverture sans Internet, et mises à jour |
 | `js/version.js`, `js/mises-a-jour.js` | Numéro de version ; inscription du service worker et bandeau « Nouvelle version disponible » |
 | `js/firebase-config.js` | L'adresse du projet Firebase (ce n'est pas un mot de passe) |
 | `vendor/` | Bibliothèques et police copiées dans le projet (Firebase, SheetJS, Montserrat) : voir `vendor/LISEZMOI.md` |
 | `firestore.rules` | Règles de sécurité de la base de données |
 | `tests-regles.html` | Page de test des règles de sécurité |
 | `tests-nombres.html` | Page de test des conversions de nombres |
-| `js/export-excel.js` | Export Excel (phase 9) : lit les données et crée le fichier, avec SheetJS chargé seulement au moment de l'export |
-| `js/bon-mouvement.js` | Bon imprimable d'un mouvement (étape 9b) : construit le bon et ouvre la fenêtre d'impression |
+| `js/export-excel.js` | Export Excel : lit les données et crée le fichier, avec SheetJS chargé seulement au moment de l'export |
+| `js/bon-mouvement.js` | Bon imprimable d'un mouvement : construit le bon et ouvre la fenêtre d'impression |
 | `demarrer.bat`, `outils/` | Serveur local pour tester sur cet ordinateur |
 | `.nojekyll` | Fichier vide, à garder : demande à GitHub Pages de publier tous les fichiers tels quels (décision 41) |
 | `CLAUDE.md` | Cahier des charges |
 | `PLAN.md`, `DECISIONS.md`, `DEMARRAGE.md` | Suivi, décisions et méthode de travail |
-
-Tous les chemins sont relatifs : l'application peut être placée chez n'importe quel hébergeur de fichiers statiques. À chaque nouvel hébergeur, son adresse doit être ajoutée à **deux** endroits, sinon la connexion est refusée : la console Firebase (**Authentication** > **Paramètres** > **Domaines autorisés**) et la console Google Cloud (**API et services** > **Identifiants** > la clé « Browser key » > **Restrictions relatives aux applications** > **Sites Web**, sous la forme `https://nouvelle-adresse/*`), car la clé est limitée aux sites de MinStock (décision 102).
-
-Sur GitHub Pages, le fichier vide `.nojekyll` doit rester à la racine : sans lui, GitHub Pages pourrait ignorer certains fichiers, comme ceux de `vendor/`, et l'application ne démarrerait pas en ligne.
 
 ## Version en ligne (GitHub Pages)
 
 - Adresse : `https://saintfranckinder.github.io/minstock/`
 - Réglages GitHub (onglet **Settings** > **Pages**) : **Deploy from a branch**, branche `main`, dossier **/ (root)**.
 - Domaine autorisé dans Firebase (**Authentication** > **Paramètres** > **Domaines autorisés**) : `saintfranckinder.github.io`.
-- Mise à jour : chaque **Push origin** dans GitHub Desktop met le site à jour en quelques minutes. Les règles Firestore, elles, se publient à part dans la console (voir plus haut).
+- Adresses permises pour la clé d'API (console Google Cloud, décision 102) : le site, `localhost:8080` et le domaine de connexion `inventory-management-app-52866.firebaseapp.com`.
+- Le fichier vide `.nojekyll` doit rester à la racine : sans lui, GitHub Pages pourrait ignorer certains fichiers, et l'application ne démarrerait pas en ligne.
 - Le dépôt est public : ne jamais y placer de mot de passe ni de clé secrète. Le fichier `.env.test` reste sur l'ordinateur (ignoré par Git).
+
+## Publier une nouvelle version
+
+L'assistant prépare les changements sur l'ordinateur ; le propriétaire publie.
+
+1. **Si `firestore.rules` a changé**, publier d'abord les règles dans la console (voir « Publier les règles de sécurité »).
+2. Dans GitHub Desktop, vérifier les changements, puis cliquer sur **Push origin**. Le site se met à jour en quelques minutes.
+3. Ouvrir MinStock avec Internet : le bandeau « Nouvelle version disponible » apparaît. Toucher « Mettre à jour », puis vérifier le numéro en bas de Paramètres. Si seule la documentation a changé, il n'y a ni bandeau ni nouveau numéro.
+
+**Si une nouvelle version pose problème :** GitHub Desktop, onglet **History**, clic droit sur le changement en cause, **Revert changes in commit**, puis **Push origin**. Les données ne sont pas touchées : elles sont dans Firebase, pas sur GitHub.
+
+## Changer d'hébergeur
+
+MinStock peut quitter GitHub Pages pour Vercel ou un autre hébergeur de fichiers statiques, sans changer le code : tous les chemins sont relatifs. Les données restent dans Firebase. Ce changement **n'a jamais été essayé** : le faire d'abord sur une adresse d'essai.
+
+**Paramètres de déploiement**
+
+| Paramètre | Valeur |
+|---|---|
+| Source | Dépôt GitHub `saintfranckinder/minstock`, branche `main` |
+| Dossier à publier | La racine du dépôt (là où se trouve `index.html`) |
+| Commande de compilation ou d'installation | Aucune |
+| Variables d'environnement, secrets | Aucun |
+| HTTPS | Obligatoire (connexion et ouverture sans Internet) |
+| Prix | Offre gratuite, sans carte bancaire ; vérifier que ses conditions permettent votre utilisation |
+
+**Étapes**
+
+1. **Sur chaque téléphone et ordinateur**, ouvrir MinStock avec Internet et attendre « Synchronisé ». La copie gardée par l'appareil est liée à l'adresse du site : une modification pas encore envoyée ne suivrait pas vers la nouvelle adresse. Faire aussi un export Excel.
+2. Publier le site chez le nouvel hébergeur, sans toucher à GitHub Pages.
+3. Ajouter la nouvelle adresse à **deux** endroits, sinon la connexion est refusée :
+   - console Firebase : **Authentication** > **Paramètres** > **Domaines autorisés** (`nouvelle-adresse`) ;
+   - console Google Cloud : **API et services** > **Identifiants** > la clé « Browser key » > **Restrictions relatives aux applications** > **Sites Web** (`https://nouvelle-adresse/*`).
+4. Essayer la nouvelle adresse avec un compte de test : connexion, `+1` puis `−1`, export Excel, réouverture en mode avion.
+5. Si tout marche, donner le nouveau lien aux amis. Chacun désinstalle l'ancienne application, ouvre le nouveau lien, se connecte et installe de nouveau MinStock.
+6. Garder l'ancien site quelques jours, puis le désactiver et retirer son adresse des deux listes.
 
 ## Limites connues
 
 - **Mémoire hors ligne :** elle dépend du navigateur. Si le navigateur bloque l'enregistrement de données sur l'appareil, l'application affiche un avertissement. En navigation privée, les navigateurs récents acceptent d'enregistrer mais effacent tout à la fermeture, et l'application ne peut pas le détecter : ne pas utiliser la navigation privée.
 - **Première connexion sur un appareil :** elle demande Internet, pour se connecter et pour charger l'entrepôt une première fois.
-- **Réouverture sans Internet :** possible depuis la phase 10, après une première ouverture avec Internet dans ce navigateur. Elle a été essayée sur l'ordinateur (serveur arrêté) ; l'essai en mode avion sur le téléphone est à faire. Dans un navigateur sans service worker, l'application marche comme avant, sans réouverture hors ligne.
-- **Application installée :** la connexion avec Google dans l'application installée est à essayer sur le téléphone (la connexion par e-mail et mot de passe reste possible). iPhone et Firefox non essayés.
+- **Réouverture sans Internet :** possible après une première ouverture avec Internet dans ce navigateur. Essayée avec succès en mode avion sur un téléphone Android (Chrome). Dans un navigateur sans service worker, l'application marche avec Internet, sans réouverture hors ligne.
+- **Jamais essayés :** iPhone, Samsung Internet, Edge et Firefox ; un vrai lecteur d'écran. La connexion avec Google dans l'application installée n'est pas confirmée (la connexion par e-mail et mot de passe, elle, marche).
 - **Ouverture avec un réseau qui ne répond pas** (Wi-Fi sans Internet, signal très faible) : environ 4 à 5 secondes sur « Chargement… », le temps que Firebase renonce à vérifier le compte (décision 99) ; en mode avion franc, l'ouverture est presque immédiate. La fenêtre « Continuer avec Google » est préparée seulement sur les écrans qui la proposent : avec un réseau très lent, le premier appui peut afficher le message « fenêtre bloquée » ; il suffit de réessayer.
-- **Adresse e-mail non vérifiée :** l'inscription ne demande pas de confirmer l'adresse par e-mail. Une faute de frappe dans l'adresse empêche de recevoir l'e-mail de « Mot de passe oublié ».
+- **Adresse e-mail non vérifiée :** MinStock ne contrôle pas que l'adresse existe. Une faute de frappe au moment d'ajouter un ami dans la console empêche cet ami de recevoir l'e-mail de « Mot de passe oublié ».
 - **Suppression du compte et quota :** chaque élément effacé compte comme une écriture (limite gratuite : 20 000 par jour pour toute l'application). Un très gros entrepôt peut finir de s'effacer le lendemain ; la reprise est automatique.
 - **Suppression du compte, cas rare :** si les données sont effacées mais que la toute dernière étape (le compte de connexion) échoue, le même appareil propose de terminer à la connexion suivante ; sur un autre appareil, le compte apparaît vide, avec « Créer votre entrepôt ».
 - **Suppression d'un compte Google :** la reconnexion par la fenêtre Google n'a pas pu être essayée avec un compte de test (seuls des comptes par mot de passe ont servi aux essais).
@@ -349,13 +426,15 @@ Sur GitHub Pages, le fichier vide `.nojekyll` doit rester à la racine : sans lu
 - **Fournisseurs modifiés sans Internet :** ils ne sont pas suivis par la liste des « Opérations refusées ». Le formulaire vérifie exactement les mêmes limites que les règles, donc un refus ne devrait pas arriver. Si un fournisseur est supprimé sur un appareil pendant qu'un autre, hors ligne, le modifie, la modification est perdue et le fournisseur reste supprimé. Pour le même fournisseur modifié sur deux appareils, la dernière modification arrivée au serveur l'emporte.
 - **Fournisseur supprimé :** aucun retour en arrière possible, sauf à retrouver ses coordonnées dans un export Excel fait avant.
 - **Bon imprimable :** le nom du fichier PDF proposé reprend le titre et la référence du bon sur ordinateur ; sur téléphone, il dépend du navigateur. Le code SKU n'est pas imprimé pour un produit archivé. Une impression lancée sans le bouton (Ctrl+P) imprime l'écran comme avant. Pas essayé sur iPhone.
-- **Export Excel sans Internet :** depuis la phase 10, la bibliothèque Excel est gardée par le service worker, donc l'export marche sans Internet. Fait sans Internet, le fichier peut être incomplet (l'application prévient).
+- **Pas de sauvegarde automatique :** l'offre gratuite de Firebase n'en fait aucune. Sans export Excel récent, des données effacées par erreur sont perdues. L'export ne peut pas être réimporté dans MinStock : il sert à garder et à consulter les données.
+- **Export Excel sans Internet :** il marche, car la bibliothèque Excel est gardée sur l'appareil, mais le fichier peut être incomplet (l'application prévient).
 - **Export Excel, mise en forme :** pas de titres en gras ni de couleurs (la version gratuite de la bibliothèque SheetJS ne les écrit pas) ; les largeurs de colonnes et les flèches de filtre sont présentes.
 - **Export Excel sur iPhone :** non essayé ; sur Safari, le téléchargement d'un fichier peut s'ouvrir dans un aperçu au lieu d'aller dans « Fichiers ».
-- **Appareil partagé :** pour permettre l'utilisation sans Internet, le navigateur garde une copie des données déjà consultées (produits, mouvements, fournisseurs), **même après « Se déconnecter »**. L'application ne les montre plus, mais une personne qui sait fouiller dans le navigateur pourrait les lire. Utiliser l'application seulement sur ses propres appareils, verrouillés par un code ; sur un appareil partagé, utiliser « Effacer les données de cet appareil et me déconnecter » dans Paramètres.
+- **Appareil partagé :** pour permettre l'utilisation sans Internet, le navigateur garde une copie des données déjà consultées (produits, mouvements, fournisseurs, clients), **même après « Se déconnecter »**. L'application ne les montre plus, mais une personne qui sait fouiller dans le navigateur pourrait les lire. Utiliser l'application seulement sur ses propres appareils, verrouillés par un code ; sur un appareil partagé, utiliser « Effacer les données de cet appareil et me déconnecter » dans Paramètres.
 - **Indicateur de synchronisation :** il est approximatif (voir plus haut). Une modification refusée qui n'est pas un mouvement ni une création de produit (nom, prix, archivage, fournisseur) s'affiche en message d'erreur, mais ne fait pas passer l'indicateur sur « Erreur de synchronisation ».
 - **Accueil épuré :** le bouton rond `+` (ajouter un produit) passe par-dessus la droite de la liste ; quand une ligne est juste derrière lui, faire défiler un peu avant de toucher son `+1`. Une ligne qui passe en « Stock bas » ou « Rupture » s'agrandit vers le bas (ses propres boutons ne bougent pas). L'unité s'affiche telle qu'elle a été saisie, sans pluriel automatique (« 7 sac »).
 - **Clients :** mêmes limites que les fournisseurs pour les modifications sans Internet et sur deux appareils. Si un téléphone resté sur une version de l'application antérieure à la 0.12.0 termine une suppression de compte, il n'efface pas les clients ; recharger la page avant de supprimer son compte.
 - **Sécurité du compte :** quiconque connaît le mot de passe du compte voit tout l'entrepôt et les carnets de fournisseurs et de clients. Choisir un mot de passe solide, ou se connecter avec Google en activant la validation en deux étapes du compte Google. Le compte Google qui gère la console Firebase donne accès à toutes les données : il doit être protégé de la même façon.
 - **Ajustement d'inventaire :** la correction est saisie à la main. Si un autre appareil a modifié le stock entre-temps, le chiffre affiché au moment de la saisie n'était peut-être plus à jour.
-- **Quota gratuit :** chaque mouvement coûte deux écritures et quelques lectures de contrôle. La limite gratuite est de 20 000 écritures et 50 000 lectures par jour pour tous les comptes réunis ; si elle est atteinte, l'application se bloque jusqu'au lendemain, sans perte de données.
+- **Quota gratuit :** chaque mouvement coûte deux écritures et quelques lectures de contrôle. La limite gratuite est de 20 000 écritures et 50 000 lectures par jour pour tous les comptes réunis ; si elle est atteinte, l'application se bloque jusqu'au lendemain, sans perte de données. **Ordre de grandeur :** ouvrir l'application après une coupure de plus de 30 minutes lit une fois chaque produit de la liste et les 50 derniers mouvements. Avec 500 produits, cela fait environ 550 lectures, donc environ 90 ouvertures de ce genre par jour, pour tous les comptes réunis.
+- **Bibliothèques en version fixe :** Firebase et SheetJS ne se mettent pas à jour tout seuls. Vérifier leurs failles connues de temps en temps, par exemple deux fois par an (dernière vérification : 2026-12-30, aucune faille connue dans les versions utilisées).

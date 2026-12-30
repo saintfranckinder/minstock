@@ -8,6 +8,8 @@
 
 Le propriétaire est débutant en programmation. Chaque étape doit être expliquée simplement.
 
+**État au 2026-12-30 :** les phases 0 à 12 sont terminées et la phase 13 est en cours (voir `PLAN.md`, section 8). Les phases ci-dessous sont gardées pour mémoire. Pour une évolution, aller à « Après la première version » (fin de la section 4).
+
 ## 1. Règles de travail
 
 1. Travailler par phases. **Une session Claude Code par phase.** Si une session devient très longue, faire une note de passation (section 7) et continuer dans une nouvelle session.
@@ -36,13 +38,19 @@ Choisir le modèle **avant** le premier message de la session.
 | 4b | Mouvements, règles Firestore, historique, puis dépôt public | Le plus capable inclus sans frais |
 | 5 | Tableau de bord | Intermédiaire |
 | 6 | Formulaires, historique lisible, paramètres | Intermédiaire |
+| 6b | Carnet de fournisseurs (nouvelles règles Firestore) | Le plus capable inclus sans frais |
 | 7 | Suppression du compte | Le plus capable inclus sans frais |
 | 8 | Hors ligne et indicateur de synchronisation | Intermédiaire |
+| 6c | Carnet de clients (nouvelles règles Firestore) ; faite après la phase 8 | Le plus capable inclus sans frais |
+| 8b | Code SKU, type de stock, quantité à commander, prix de vente (nouvelles règles Firestore) | Le plus capable inclus sans frais |
 | 9 | Export Excel | Intermédiaire |
+| 9b | Bon imprimable d'un mouvement | Intermédiaire |
 | 10 | Application installable (PWA) | Intermédiaire |
-| 11 | Données de démonstration | Rapide |
+| 11 | Guide « Premiers pas » | Rapide |
 | 12 | Audit final de sécurité | Le plus capable inclus sans frais |
 | 13 | Documentation et publication | Intermédiaire |
+
+**Après la première version :** le plus capable inclus sans frais pour tout ce qui touche aux règles Firestore, aux mouvements de stock, à la connexion ou à la suppression du compte ; intermédiaire pour le reste.
 
 **En cas de difficulté :**
 
@@ -59,23 +67,21 @@ Ne pas changer de modèle simplement parce qu'une tâche prend du temps.
 
 - Claude Code fonctionne dans l'application de bureau (onglet Code).
 - GitHub Desktop est installé.
-- Dépôt `saintfranckinder/minstock` créé sur GitHub, en **privé** (appelé `inventorymanagement` jusqu'au 2026-11-18).
+- Dépôt `saintfranckinder/minstock` sur GitHub (appelé `inventorymanagement` jusqu'au 2026-11-18), **public** depuis le 2026-11-18, avec GitHub Pages activé.
 - Projet Firebase créé, plan Spark.
 - Firestore : édition Standard, base `(default)`, emplacement `nam5`, mode production.
 - Authentication : Google et adresse e-mail / mot de passe activés.
-- Application Web enregistrée ; le bloc `firebaseConfig` est conservé hors du dossier du projet, à donner à Claude en phase 2.
+- Application Web enregistrée ; la configuration `firebaseConfig` est dans `js/firebase-config.js` (elle est publique, ce n'est pas un mot de passe).
+- Dépôt cloné avec GitHub Desktop dans `C:\GitHub\Inventory Management\inventorymanagement`.
+- Git : rien à installer. La commande `git` n'existe pas séparément, mais GitHub Desktop contient son propre Git, que Claude utilise pour les commits locaux (`%LOCALAPPDATA%\GitHubDesktop\app-*\resources\app\git\cmd\git.exe` ; le numéro de version dans le chemin change à chaque mise à jour de GitHub Desktop). Installer Git for Windows reste facultatif.
+- Console Firebase : domaine autorisé `saintfranckinder.github.io` ; inscriptions fermées (décision 101) ; règles Firestore version 9 publiées.
+- Console Google Cloud : clé d'API limitée à trois sites et trois services (décision 102).
 
-### Reste à faire sur l'ordinateur (constaté le 2026-11-16)
+### À vérifier dans la console Firebase (Authentication, jamais confirmé)
 
-1. Git : rien à installer. La commande `git` n'existe pas séparément, mais GitHub Desktop contient son propre Git, que Claude utilise pour les commits locaux (`%LOCALAPPDATA%\GitHubDesktop\app-*\resources\app\git\cmd\git.exe` ; le numéro de version dans le chemin change à chaque mise à jour de GitHub Desktop). Installer Git for Windows reste facultatif.
-2. *(Fait le 2026-11-16.)* Dépôt cloné avec GitHub Desktop dans `C:\GitHub\Inventory Management\inventorymanagement`.
-
-### Reste à faire dans la console Firebase (Authentication > onglets Modèles et Paramètres)
-
-1. Modèles : langue des modèles en **Français**, nom d'expéditeur lisible.
-2. Domaines autorisés : ajouter `saintfranckinder.github.io`.
-3. Actions des utilisateurs : vérifier que la protection contre l'énumération des adresses e-mail est cochée.
-4. Règles de mot de passe : 8 caractères minimum, mode « Exiger ».
+1. Onglet Modèles : langue des modèles en **Français**, nom d'expéditeur lisible. À faire avant d'inviter des amis : ils choisissent leur mot de passe avec l'e-mail « Mot de passe oublié ».
+2. Onglet Paramètres, Actions des utilisateurs : la protection contre l'énumération des adresses e-mail est cochée.
+3. Onglet Paramètres, Règles de mot de passe : 8 caractères minimum, mode « Exiger ».
 
 Ne jamais passer au forfait Blaze. Si une fonction exige un service payant, arrêter et expliquer la limite avant de continuer.
 
@@ -155,7 +161,7 @@ Ne pas construire de fonctionnalités dans cette phase.
 Objectifs :
 
 - Connexion avec Google (fenêtre popup) et avec e-mail / mot de passe.
-- Inscription et mot de passe oublié (e-mail uniquement).
+- Inscription et mot de passe oublié (e-mail uniquement). *(Inscriptions fermées depuis la phase 12, décision 101.)*
 - Gestion de la même adresse e-mail utilisée par les deux méthodes.
 - Premier lancement : nom de l'entrepôt et devise.
 - Texte de confidentialité accessible depuis l'écran de connexion.
@@ -207,7 +213,7 @@ Tests : smartphone (360 pixels de large) et ordinateur.
 Objectifs :
 
 - Formulaire simple d'ajout et de modification.
-- Historique lisible, filtre par produit, dates et motifs.
+- Historique lisible, dates et motifs. *(Pas de filtre par produit, décision 47 ; une recherche dans les mouvements chargés a été ajoutée ensuite, décision 84.)*
 - Paramètres : nom de l'entrepôt ; devise modifiable seulement si l'entrepôt ne contient aucun produit.
 - Historique : bouton « Annuler cette opération », qui crée l'opération inverse (CLAUDE.md, section 6, règle 12 ; décision 43).
 
@@ -237,15 +243,37 @@ Objectifs :
 
 Tests : section 9 de ce guide, sauf l'étape 8 (rouvrir en mode avion), qui exige le service worker et se teste en phase 10.
 
+### Phase 6c : carnet de clients (faite après la phase 8)
+
+Objectifs :
+
+- Même fonctionnement que le carnet de fournisseurs, sans « produits fournis » et sans case VIP (décisions 72 et 73).
+- Règles Firestore version 8 ; les clients sont effacés avec le compte.
+- Ensuite, accueil épuré : une ligne par produit, fiche dans un panneau, barre de navigation en bas (décisions 74 à 77).
+
+### Phase 8b : code SKU, type de stock, quantité à commander, prix de vente
+
+Objectifs :
+
+- Quatre champs facultatifs sur un produit, et la marge par unité dans sa fiche (décisions 78 à 83).
+- Règles Firestore version 9, qui acceptent aussi les produits plus anciens, sans ces champs.
+
 ### Phase 9 : export Excel
 
 Objectifs :
 
 - SheetJS local dans `/vendor`.
-- Fichier `stock_AAAA-MM-JJ.xlsx` avec les feuilles `Stock`, `Historique` (historique complet) et `Fournisseurs`, nombres convertis en décimaux.
+- Fichier `stock_AAAA-MM-JJ.xlsx` avec les feuilles `Stock`, `Historique` (historique complet), `Fournisseurs` et `Clients`, nombres convertis en décimaux (décisions 85 à 88).
 - Avertissement si l'appareil est hors ligne ou si des écritures sont en attente.
 
 Tests : ouvrir le fichier dans Excel et vérifier les quantités à virgule.
+
+### Étape 9b : bon imprimable d'un mouvement
+
+Objectifs :
+
+- Bouton « Imprimer » sur chaque ligne de l'historique : un mouvement = un bon, sur papier ou en PDF (décisions 89 à 91).
+- La référence du bon retrouve l'opération dans l'historique et dans l'export (décision 92) ; heures avec AM ou PM partout (décision 93).
 
 ### Phase 10 : application installable (PWA)
 
@@ -254,12 +282,13 @@ Objectifs :
 - Manifeste et icônes.
 - Service worker qui met en cache l'interface, le SDK Firebase et SheetJS de `/vendor`.
 - Chemins compatibles avec l'adresse GitHub Pages, qui contient le nom du dépôt (`https://saintfranckinder.github.io/minstock/`).
+- Bandeau « Nouvelle version disponible », jamais de rechargement automatique (décision 97).
 
 Tests : installation sur le téléphone ; réouverture en mode avion après une première visite en ligne.
 
-### Phase 11 : données de démonstration
+### Phase 11 : guide « Premiers pas »
 
-Objectif : bouton « Charger des données de démonstration », visible seulement si l'entrepôt est vide. Les données passent par des mouvements, comme de vraies données.
+Objectif : sur l'accueil d'un entrepôt sans produit, un guide en quatre étapes. Rien n'est écrit dans le compte. Il remplace les données de démonstration prévues au départ, qui seraient restées pour toujours dans l'historique (décision 100).
 
 ### Phase 12 : audit final
 
@@ -292,7 +321,27 @@ Objectifs :
 - Vérifier que GitHub Pages publie bien la dernière version.
 - Vérifier que `saintfranckinder.github.io` figure dans les domaines autorisés de Firebase Authentication.
 - Publier `firestore.rules` dans la console si ce n'est pas déjà fait.
+- Revérifier les failles connues des bibliothèques de `vendor/`.
 - Tester le lien publié sur ordinateur et smartphone.
+
+### Après la première version
+
+Une évolution = une session. Commencer par ce message :
+
+```text
+Lis CLAUDE.md, PLAN.md (section 8) et DECISIONS.md.
+
+Voici ce que je voudrais : (décrire le besoin, pas la solution).
+
+Avant de coder, dis-moi en français simple :
+1. si cela complique l'application, et l'option la plus simple ;
+2. les fichiers et les règles Firestore touchés ;
+3. les risques et les tests prévus.
+
+Attends mon accord.
+```
+
+À chaque changement de l'application, Claude change le numéro de version dans `js/version.js` **et** dans `service-worker.js`, sinon les téléphones gardent l'ancienne version. Terminer avec le message de fin de phase (section 6).
 
 ## 5. Message de début de phase
 
@@ -354,7 +403,7 @@ Ouvrir ensuite une nouvelle session avec le modèle choisi et utiliser le messag
 
 - Ne jamais mettre de mot de passe, de clé privée ni les codes de secours Google ou GitHub dans le dossier du projet.
 - La configuration web Firebase est visible dans le navigateur : la protection vient des règles Firestore et de l'authentification.
-- Le dépôt reste privé jusqu'à la fin de la phase 4b. Avant de le rendre public, rechercher des secrets dans les fichiers et dans tout l'historique Git.
+- Le dépôt est **public** : tout ce qui est envoyé avec **Push origin** peut être lu par n'importe qui, et reste dans l'historique même après une suppression. Ne jamais y écrire le nom, l'adresse e-mail ou le numéro d'un ami, d'un client ou d'un fournisseur.
 
 ## 9. Tests manuels du mode hors ligne
 
@@ -367,7 +416,7 @@ Dans cet ordre :
 5. Vérifier que les données déjà consultées restent visibles.
 6. Faire un mouvement de test.
 7. Vérifier que l'application indique qu'il est en attente.
-8. Fermer puis rouvrir l'application en mode avion et noter ce qui reste accessible. (À partir de la phase 10 seulement : cette étape exige le service worker.)
+8. Fermer puis rouvrir l'application en mode avion : elle doit s'ouvrir en quelques secondes, avec les produits.
 9. Rétablir Internet.
 10. Vérifier que le mouvement est synchronisé et apparaît dans l'historique.
 11. Si possible, ouvrir le compte sur un deuxième appareil et vérifier que les données confirmées apparaissent.
